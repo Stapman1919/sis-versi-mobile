@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alfamart Store Information System (SIS)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        alfa: {
+                            red: '#E31E24',
+                            redDark: '#C2151B',
+                            yellow: '#FDB913',
+                            blue: '#0054A6',
+                            sidebar: '#DCE3F4',
+                            bgTop: '#E3E8F8',
+                            bgBottom: '#EBE6CE'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(180deg, #E3E8F8 0%, #E7E7EC 48%, #EBE6CE 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.5);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 0.7);
+        }
+
+        /* Card Hover & Shadow matching SIS mobile/web portal */
+        .sis-menu-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(6px);
+            box-shadow: 0 3px 10px rgba(30, 41, 59, 0.05);
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .sis-menu-card:hover {
+            transform: translateY(-2px);
+            background: #ffffff;
+            box-shadow: 0 8px 20px rgba(30, 41, 59, 0.09);
+        }
+        .sis-menu-card:active {
+            transform: scale(0.97);
+        }
+
+        /* Print Styling for Price Tag & Return Receipt */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printable-area, #printable-area * {
+                visibility: visible;
+            }
+            #printable-area {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                box-shadow: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    
+        .so-grid { border-collapse: collapse; width: 100%; font-size: 11.5px; }
+        .so-grid th, .so-grid td { border: 1px solid #94a3b8; }
+        .so-grid thead th { background: #e2e8f0; color: #0f172a; font-weight: 700; text-align: center; vertical-align: middle; }
+        .so-grid tr.so-total td { background: #f1f5f9; font-weight: 800; border-top: 2px solid #475569; }
+        .so-grid tr.so-sub td { background: #f8fafc; font-weight: 700; }
+        .so-grid { border: 2px solid #334155; }
+        .so-grid th, .so-grid td { border: 1px solid #64748b; padding: 5px 7px; color: #0f172a; }
+        .so-grid thead th { border-bottom: 2px solid #334155; background: #dbe3ee; }
+        .so-grid tr.so-sub td { border-top: 2px solid #334155; border-bottom: 2px solid #334155; background: #eef2f7; font-weight: 700; }
+        .so-grid tr.so-total td { border-top: 3px solid #0f172a; border-bottom: 3px double #0f172a; background: #e2e8f0; font-weight: 800; }
+        .so-grid tr.so-gap td { border: none; padding: 0; height: 10px; background: transparent; }
+        /* teks tebal, hitam, tanpa warna latar */
+        .so-grid, .so-grid th, .so-grid td { font-weight: 700; color: #000 !important; }
+        .so-grid thead th { background: #fff !important; font-weight: 900; }
+        .so-grid tr.so-sub td, .so-grid tr.so-total td { background: #fff !important; font-weight: 900; }
+        .so-grid tbody td { background: #fff !important; }
+        /* garis bawah dibuat terang, hanya header yang tegas */
+        .so-grid { border: 1px solid #cbd5e1; }
+        .so-grid tbody td { border: 1px solid #cbd5e1; }
+        .so-grid tr.so-sub td { border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; }
+        .so-grid tr.so-total td { border-top: 1px solid #94a3b8; border-bottom: 1px solid #94a3b8; }
+        .so-grid thead th { border: 1px solid #334155; border-bottom-width: 2px; }
+        /* baris isi tabel dibuat lebih lembut, header tetap tegas */
+        .so-grid tbody td { color: #1e293b !important; font-weight: 800 !important; }
+        .so-grid tr.so-sub td, .so-grid tr.so-total td { color: #334155 !important; font-weight: 700 !important; }
+        /* garis hanya sebagai pembatas antar rak; isi tabel tanpa kotak */
+        .so-grid { border: none !important; }
+        .so-grid tbody td { border: none !important; }
+        .so-grid tr.so-sub td { border-top: 1px solid #94a3b8 !important; border-bottom: none !important; }
+        .so-grid tr.so-total td { border-top: 1px solid #475569 !important; border-bottom: none !important; }
+        .so-grid thead th { border: 1px solid #334155 !important; }
+        /* cetak / simpan PDF: hanya laporan SO yang tampil lengkap */
+        @media print {
+          html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+          body * { visibility: hidden !important; }
+          #so-print-area, #so-print-area * { visibility: visible !important; }
+          #so-print-area { position: absolute !important; left: 0; top: 0; width: 100% !important; margin: 0 !important; box-shadow: none !important; border: none !important; }
+          #so-print-area .overflow-x-auto { overflow: visible !important; }
+          #so-print-area .so-grid { font-size: 9px !important; }
+          #so-print-area .so-grid td, #so-print-area .so-grid th { padding: 2px 4px !important; }
+        }
+        /* warna selisih: minus merah, plus hijau (hanya di kolom fisik, onhand, selisih rupiah) */
+        .so-grid td.so-neg { color: #dc2626 !important; }
+        .so-grid td.so-pos { color: #16a34a !important; }
+        /* planogram: data tebal, pembatas antar shelving */
+        .pl-table tbody td { font-weight: 800; color: #0f172a; }
+        .pl-table th { border: 1px solid #000; font-weight: 800; text-align: center; color: #000; background: #fff; vertical-align: middle; }
+        .pl-table tr.pl-rak td { font-weight: 800; color: #000; padding: 8px 4px 4px; border: none; }
+        .pl-table td { padding: 5px 10px; }
+        .pl-table th { padding: 7px 10px; }
+        .pl-table tr.pl-rak td { padding: 10px 10px 6px; }
+        .pl-table tbody tr { border: none; }
+        .pl-table tr.pl-gap td { border: none; padding: 0; height: 12px; }
+        .pl-table tbody tr.pl-sep td { border-top: 1px solid #334155; }
+        /* semua garis tabel tebal dan hitam */
+        .so-grid thead th { border: 2px solid #000 !important; }
+        .so-grid tr.so-sub td { border-top: 2px solid #000 !important; border-bottom: 2px solid #000 !important; }
+        .so-grid tr.so-total td { border-top: 2px solid #000 !important; border-bottom: 2px solid #000 !important; }
+        </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-alfa-red selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-3 sm:px-0"></div>
+
+    <!-- Main App Shell -->
+    <div class="flex h-screen overflow-hidden relative">
+
+        <!-- Subtle Background Store Silhouette Illustration (matching 140033.png) -->
+        <div class="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden opacity-45">
+            <svg viewBox="0 0 800 900" class="w-full max-w-3xl h-full object-cover" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Soft Sun/Glow Circle -->
+                <circle cx="400" cy="340" r="240" fill="#FFFDF5" fill-opacity="0.65"/>
+                <!-- Subtle Store Facade & Shelving Silhouettes -->
+                <rect x="230" y="290" width="90" height="480" rx="8" fill="#D5D2BD" fill-opacity="0.35"/>
+                <rect x="480" y="290" width="90" height="480" rx="8" fill="#D5D2BD" fill-opacity="0.35"/>
+                <!-- Center Door/Pillar Silhouette -->
+                <rect x="355" y="540" width="125" height="90" fill="#9E8B76" fill-opacity="0.32"/>
+                <rect x="372" y="630" width="90" height="230" fill="#CFCAB4" fill-opacity="0.38"/>
+                <!-- Horizontal Awning Lines -->
+                <rect x="195" y="250" width="210" height="10" rx="5" fill="#E5C5B5" fill-opacity="0.45"/>
+                <rect x="195" y="266" width="185" height="7" rx="3.5" fill="#EDE0B4" fill-opacity="0.55"/>
+            </svg>
+        </div>
+
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebar-backdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/35 z-30 hidden lg:hidden backdrop-blur-[1px] transition-opacity"></div>
+
+        <!-- ==================== LEFT SIDEBAR (#DCE3F4) ==================== -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-[225px] bg-[#DCE3F4] border-r border-slate-300/60 flex flex-col transform -translate-x-full lg:translate-x-0 lg:static transition-all duration-300 ease-in-out shrink-0 select-none">
+            
+            <!-- Sidebar Top Toggle Bar -->
+            <div class="h-11 px-3.5 flex items-center justify-between border-b border-slate-300/50">
+                <button onclick="toggleSidebar()" class="flex items-center gap-2.5 text-slate-700 hover:text-slate-900 font-semibold text-xs py-1.5 px-1 rounded-lg transition">
+                    <i data-lucide="menu" class="w-4 h-4 text-slate-600"></i>
+                    <span>Menu</span>
+                </button>
+                <button onclick="toggleSidebar()" class="lg:hidden text-slate-500 hover:text-slate-800 p-1">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Sidebar Navigation Items -->
+            <div class="flex-1 overflow-y-auto px-2.5 py-2.5 space-y-1">
+                
+                <!-- Active Pill: Home -->
+                <button onclick="navigate('home')" id="nav-home" class="sidebar-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-bold transition-all bg-white text-slate-800 shadow-xs">
+                    <span class="w-6 h-6 rounded-full bg-alfa-red text-white flex items-center justify-center shrink-0 shadow-2xs">
+                        <i data-lucide="home" class="w-3.5 h-3.5"></i>
+                    </span>
+                    <span class="truncate">Home</span>
+                </button>
+
+                <!-- 13 SIS Menu List (Injected dynamically to stay 100% synced with Home Grid) -->
+                <div id="sidebar-menu-list" class="space-y-0.5 pt-1">
+                    <!-- Rendered via JS -->
+                </div>
+
+                <!-- Store Report Sub-menu Accordion -->
+                <div id="sidebar-report-submenu" class="hidden pl-7 pr-1 py-1 space-y-1">
+                    <button onclick="navigate('store-report', 'harian')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-white/70 hover:text-alfa-blue transition flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-alfa-blue"></span>
+                        <span>Laporan Harian Toko</span>
+                    </button>
+                    <button onclick="navigate('store-report', 'selisih')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-[11px] font-semibold text-slate-600 hover:bg-white/70 hover:text-alfa-blue transition flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-alfa-red"></span>
+                        <span>Rekap Selisih & Retur</span>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Sidebar Bottom User Card & Keluar Button -->
+            <div class="p-2.5 border-t border-slate-300/60 bg-[#D3DCF0]/70 space-y-2">
+                <div onclick="openModal('modal-login')" class="bg-white/95 hover:bg-white cursor-pointer rounded-xl p-2.5 shadow-2xs border border-white transition" title="Klik untuk ganti user / toko">
+                    <p id="sidebar-user-name" class="text-[10px] font-extrabold text-slate-800 uppercase leading-tight truncate">-</p>
+                    <p id="sidebar-user-role" class="text-[9.5px] font-semibold text-slate-500 uppercase mt-0.5 truncate">-</p>
+                </div>
+
+                <button onclick="openModal('modal-login')" class="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-alfa-red hover:bg-red-50/80 transition">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span>Keluar</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- ==================== MAIN CONTENT AREA ==================== -->
+        <div class="flex-1 flex flex-col min-w-0 overflow-hidden z-10">
+            
+            <!-- Top Status Header Bar -->
+            <header class="h-11 px-3 sm:px-5 flex items-center justify-between gap-2 border-b border-slate-300/40 bg-white/35 backdrop-blur-xs shrink-0 text-[11px]">
+                <!-- Left: Mobile Hamburger & System Title -->
+                <div class="flex items-center gap-2 min-w-0">
+                    <button onclick="toggleSidebar()" class="p-1.5 rounded-lg hover:bg-white/60 text-slate-700 lg:hidden">
+                        <i data-lucide="menu" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="navigate('home')" class="font-semibold text-slate-700 hover:text-alfa-red truncate transition">
+                        Store Information System (S...
+                    </button>
+                </div>
+
+                <!-- Right: Play Button, Store Icon, Real-time Clock, Store Code -->
+                <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    <!-- Store Status Icon -->
+                    <button onclick="navigate('monitoring')" class="hidden sm:flex items-center justify-center w-6 h-6 rounded-md bg-white/70 border border-slate-300/60 text-slate-600 hover:text-alfa-blue" title="Status Server Toko">
+                        <i data-lucide="store" class="w-3.5 h-3.5"></i>
+                    </button>
+
+                    <!-- Date & Live Clock -->
+                    <div class="flex items-center gap-1 text-slate-700 font-mono font-semibold text-[10px] sm:text-[11px]">
+                        <i data-lucide="calendar-clock" class="w-3.5 h-3.5 text-slate-500 hidden sm:inline"></i>
+                        <span id="header-clock">06/12/2026 03:00:47</span>
+                    </div>
+
+                    <!-- Store Name & Code -->
+                    <button onclick="openModal('modal-login')" class="hidden md:flex items-center gap-1 font-bold text-slate-700 hover:text-alfa-blue text-[10.5px] uppercase truncate max-w-[190px]" title="Klik untuk ganti identitas toko">
+                        <i data-lucide="building-2" class="w-3.5 h-3.5 text-slate-500 shrink-0"></i>
+                        <span id="header-store-info">-</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Scrollable Page Content -->
+            <main class="flex-1 overflow-y-auto px-4 sm:px-7 py-5">
+
+                <!-- ==================== VIEW 0: HOME (PORTAL MENU UTAMA) ==================== -->
+                <section id="view-home" class="view-section max-w-4xl space-y-5">
+                    
+                    <!-- Alfamart Brand Logo + Yellow & Red Underline -->
+                    <div class="inline-block">
+                        <div class="text-3xl sm:text-4xl font-black italic tracking-tight text-alfa-red leading-none select-none">
+                            Alfamart
+                        </div>
+                        <div class="mt-1 space-y-0.5">
+                            <div class="h-1 w-full bg-alfa-yellow rounded-full"></div>
+                            <div class="h-1 w-11/12 bg-alfa-red rounded-full"></div>
+                        </div>
+                    </div>
+
+                    <!-- Welcome Heading & Active License Bar -->
+                    <div>
+                        <p class="text-sm sm:text-base font-medium text-slate-600">Selamat Datang di</p>
+                        <h1 class="text-lg sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                            Alfamart Store Information System
+                        </h1>
+
+                                            </div>
+
+                    <!-- Search Pill Input -->
+                    <div class="max-w-sm">
+                        <div class="relative">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="home-menu-search" oninput="renderHomeMenuGrid()" placeholder="Cari menu sis..." class="w-full pl-9 pr-8 py-2 bg-white/90 hover:bg-white focus:bg-white rounded-full text-xs text-slate-700 placeholder-slate-400 shadow-xs border border-white focus:outline-none focus:ring-2 focus:ring-alfa-blue/40 transition">
+                            <button id="clear-menu-search" onclick="document.getElementById('home-menu-search').value=''; renderHomeMenuGrid();" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
+                                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 13 Menu Cards Grid (4 Columns on Desktop/Tablet, 2-3 on Mobile) -->
+                    <div id="home-menu-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4 pt-1 pb-8">
+                        <!-- Rendered via JS -->
+                    </div>
+                </section>
+
+                <!-- ==================== SUB-HEADER BACK BAR FOR MODULE VIEWS ==================== -->
+                <div id="module-top-bar" class="hidden max-w-6xl mb-4 flex flex-wrap items-center justify-between gap-2 bg-white/85 backdrop-blur-xs px-4 py-2.5 rounded-2xl border border-white shadow-xs">
+                    <div class="flex items-center gap-2.5">
+                        <button onclick="navigate('home')" class="p-1.5 rounded-xl bg-slate-100 hover:bg-alfa-red hover:text-white text-slate-700 transition" title="Kembali ke Home">
+                            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        </button>
+                        <div>
+                            <h2 id="module-title" class="text-sm sm:text-base font-extrabold text-slate-800 uppercase tracking-tight">MODUL SIS</h2>
+                            <p id="module-subtitle" class="text-[11px] text-slate-500">Deskripsi modul operasional toko</p>
+                        </div>
+                    </div>
+                    <div id="module-actions" class="flex items-center gap-2">
+                        <!-- Contextual Action Buttons Injected per Module -->
+                    </div>
+                </div>
+
+                <!-- ==================== VIEW 1: OH (ON HAND) ==================== -->
+                <section id="view-oh" class="view-section hidden max-w-6xl space-y-4">
+                    <div class="bg-white/95 p-5 rounded-2xl border border-white shadow-xs text-xs text-slate-600">
+                        Tabel stok OH (rak 979 & Z51) sekarang ada di menu <b>979&amp;251</b>.
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 2: 979 & 251 (KOREKSI & PEMUSNAHAN) ==================== -->
+                <section id="view-979-251" class="view-section hidden max-w-6xl space-y-4">
+
+                    <div class="bg-white/95 p-3.5 rounded-2xl border border-white shadow-xs flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <p class="text-sm font-extrabold text-slate-900">979&amp;Z51</p>
+                            <p class="text-[11px] text-slate-500">Rak fokus 979 &amp; Z51 • Customize SO</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span id="z-store" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700">-</span>
+                            <button onclick="refreshInventory()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 flex items-center gap-1.5"><i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>Refresh</button>
+                            <button onclick="zCsv()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-bold text-slate-700 flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i>CSV</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/95 p-1.5 rounded-2xl border border-white shadow-xs grid grid-cols-3 gap-1">
+                        <button id="z-tab-r979" onclick="zSetGroup('r979')" class="py-2.5 rounded-xl text-xs font-extrabold">RAK 979 <span id="z-cnt-979" class="ml-1 px-1.5 py-0.5 rounded bg-slate-200 text-[10px]">0</span></button>
+                        <button id="z-tab-rz51" onclick="zSetGroup('rz51')" class="py-2.5 rounded-xl text-xs font-extrabold">RAK Z51 <span id="z-cnt-z51" class="ml-1 px-1.5 py-0.5 rounded bg-slate-200 text-[10px]">0</span></button>
+                        <button id="z-tab-all" onclick="zSetGroup('ALL')" class="py-2.5 rounded-xl text-xs font-extrabold">SEMUA (979 &amp; Z51) <span id="z-cnt-all" class="ml-1 px-1.5 py-0.5 rounded bg-slate-200 text-[10px]">0</span></button>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="bg-white/95 p-3.5 rounded-2xl border border-white shadow-xs"><span class="text-[10px] font-bold text-slate-400 uppercase">Total Item</span><p id="z-st-total" class="text-lg font-extrabold text-slate-800 mt-0.5">0</p></div>
+                        <div class="bg-white/95 p-3.5 rounded-2xl border border-white shadow-xs"><span class="text-[10px] font-bold text-slate-400 uppercase">Total Saldo Akhir</span><p id="z-st-saldo" class="text-lg font-extrabold text-alfa-blue mt-0.5">0</p></div>
+                        <div class="bg-white/95 p-3.5 rounded-2xl border border-white shadow-xs"><span class="text-[10px] font-bold text-slate-400 uppercase">Saldo &gt; 0 / Saldo = 0</span><p class="text-lg font-extrabold mt-0.5"><span id="z-st-pos" class="text-emerald-600">0</span> <span class="text-slate-300">/</span> <span id="z-st-zero" class="text-alfa-red">0</span></p></div>
+                        <div class="bg-white/95 p-3.5 rounded-2xl border border-white shadow-xs"><span class="text-[10px] font-bold text-slate-400 uppercase">Dicek / Selisih</span><p class="text-lg font-extrabold mt-0.5"><span id="z-st-dicek" class="text-slate-800">0</span> <span class="text-slate-300">/</span> <span id="z-st-selisih" class="text-emerald-600">0</span></p></div>
+                    </div>
+
+                    <div class="bg-white/95 p-3 rounded-2xl border border-white shadow-xs flex flex-col sm:flex-row gap-3 items-center">
+                        <div class="relative flex-1 w-full">
+                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="oh-search" oninput="renderOHTable()" placeholder="Cari PLU, nama barang, barcode, atau planogram..." class="w-full pl-9 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-alfa-blue">
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button id="z-f-semua" onclick="zSetFilter('semua')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold">Semua</button>
+                            <button id="z-f-pos" onclick="zSetFilter('pos')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold">Saldo &gt; 0</button>
+                            <button id="z-f-zero" onclick="zSetFilter('zero')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold">Saldo = 0</button>
+                            <button id="z-f-selisih" onclick="zSetFilter('selisih')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold">Selisih</button>
+                        </div>
+                    </div>
+                    <p id="oh-status" class="text-[11px] text-slate-500 px-1"></p>
+
+                    <div class="bg-white/95 rounded-2xl border border-white shadow-xs overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs" style="min-width:880px">
+                                <thead>
+                                    <tr class="bg-slate-50 text-[10.5px] font-bold uppercase text-slate-500 border-b border-slate-200">
+                                        <th class="py-3 px-3 text-center">No</th>
+                                        <th class="py-3 px-3">PLU</th>
+                                        <th class="py-3 px-3">Deskripsi &amp; Barcode</th>
+                                        <th class="py-3 px-3">Planogram</th>
+                                        <th class="py-3 px-3 text-center">Tag</th>
+                                        <th class="py-3 px-3 text-right">Harga</th>
+                                        <th class="py-3 px-3 text-center">Saldo Akhir</th>
+                                        <th class="py-3 px-3 text-center">Fisik</th>
+                                        <th class="py-3 px-3 text-center">Selisih</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="oh-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-[11px] font-extrabold uppercase text-slate-500 px-1">Dokumen 979 / 251 (lokal)</div>
+
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <!-- Form Input 979 / 251 -->
+                        <div class="bg-white/95 p-4 rounded-2xl border border-white shadow-xs space-y-3">
+                            <h3 class="text-xs font-extrabold uppercase text-slate-800 border-b border-slate-100 pb-2">Input Transaksi 979 / 251</h3>
+                            <form onsubmit="submit979251(event)" class="space-y-3 text-xs">
+                                <div>
+                                    <label class="block font-bold text-slate-600 mb-1">Jenis Kode Transaksi</label>
+                                    <select id="tx979-type" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-bold">
+                                        <option value="979">979 - Penyesuaian / Koreksi Stok</option>
+                                        <option value="251">251 - Pemusnahan / Barang Rusak Toko</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-slate-600 mb-1">Pilih Barang (PLU)</label>
+                                    <select id="tx979-plu" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white"></select>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block font-bold text-slate-600 mb-1">Qty (- / +)</label>
+                                        <input type="number" id="tx979-qty" required value="-1" class="w-full px-3 py-2 border border-slate-200 rounded-xl font-mono font-bold">
+                                    </div>
+                                    <div>
+                                        <label class="block font-bold text-slate-600 mb-1">Keterangan</label>
+                                        <input type="text" id="tx979-note" required placeholder="Kemasan penyok / selisih" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+                                    </div>
+                                </div>
+                                <button type="submit" class="w-full py-2.5 bg-alfa-blue hover:bg-blue-800 text-white font-bold rounded-xl shadow-xs transition">
+                                    Simpan Dokumen 979/251 (lokal)
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Table History 979 / 251 -->
+                        <div class="lg:col-span-2 bg-white/95 rounded-2xl border border-white shadow-xs overflow-hidden flex flex-col">
+                            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                                <h3 class="text-xs font-extrabold uppercase text-slate-800">Riwayat Dokumen 979 & 251</h3>
+                                <span id="tx979-total-val" class="text-xs font-bold text-alfa-red">Total Selisih: Rp 0</span>
+                            </div>
+                            <div class="overflow-x-auto flex-1">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-[10.5px] font-bold uppercase text-slate-500 border-b border-slate-200">
+                                            <th class="py-2.5 px-3">No. Dokumen</th>
+                                            <th class="py-2.5 px-3">Kode</th>
+                                            <th class="py-2.5 px-3">Barang</th>
+                                            <th class="py-2.5 px-3 text-center">Qty</th>
+                                            <th class="py-2.5 px-3 text-right">Nilai</th>
+                                            <th class="py-2.5 px-3">Alasan</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tx979-table-body" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 3: SO (STOCK OPNAME) ==================== -->
+                <section id="view-so" class="view-section hidden max-w-6xl space-y-3">
+
+                    <div class="bg-white p-3.5 rounded-xl shadow-xs flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="calendar-days" class="w-7 h-7 text-alfa-red"></i>
+                            <div>
+                                <p class="text-[11px] text-slate-500">Pilih Tanggal SO</p>
+                                <input type="date" id="so-date" onchange="loadSOReport()" class="font-extrabold text-sm text-slate-800 bg-transparent border-0 p-0 focus:outline-none">
+                            </div>
+                            <button id="so-edit-btn" onclick="soToggleEdit()" class="px-4 py-2 rounded-lg text-xs font-bold bg-alfa-red hover:bg-alfa-redDark text-white">Edit SO</button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="loadSOReport()" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-alfa-blue hover:bg-blue-800 text-white">Ambil Data</button>
+                            <button onclick="window.print()" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 text-white flex items-center gap-1.5"><i data-lucide="file-text" class="w-3.5 h-3.5"></i>Simpan PDF</button>
+                            <button onclick="soCsv()" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-alfa-red hover:bg-alfa-redDark text-white flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i>Unduh CSV</button>
+                            
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-3 rounded-xl shadow-xs flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[10px] font-extrabold text-slate-500 uppercase">Urutan:</span>
+                            <button id="so-sort-minus" onclick="soSetSort('minus')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-alfa-red text-white">Minus → Plus</button>
+                            <button id="so-sort-plus" onclick="soSetSort('plus')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600">Plus → Minus</button>
+                            <button id="so-sort-rak" onclick="soSetSort('rak')" class="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-slate-100 text-slate-600">Per Rak</button>
+                            <select id="so-rak-select" onchange="soSetRak(this.value)" class="px-3 py-1.5 border border-slate-400 rounded-lg text-[11px] font-semibold bg-white"></select>
+                        </div>
+                        <div class="text-[11px] font-bold flex items-center gap-2">
+                            <span class="text-alfa-red">Minus: <span id="so-count-minus">0</span></span>
+                            <span class="text-slate-300">|</span>
+                            <span class="text-emerald-600">Plus: <span id="so-count-plus">0</span></span>
+                            <span id="so-pct" class="text-slate-500 font-semibold ml-2"></span>
+                        </div>
+                    </div>
+                    <p id="so-status" class="text-[11px] text-slate-500 px-1"></p>
+
+                    <div class="bg-white rounded-xl shadow-xs overflow-hidden" id="so-print-area">
+                        <div class="px-4 pt-3 pb-2 flex flex-wrap justify-between gap-x-8 gap-y-2 text-[11.5px] text-slate-800">
+                            <div class="grid grid-cols-[72px_10px_1fr] gap-y-1">
+                                <span>Report</span><span>:</span><b>SELISIH STOCK OPNAME</b>
+                                <span>Toko</span><span>:</span><b id="so-r-toko">-</b>
+                                <span>Edit SO</span><span>:</span><b id="so-r-edit">0</b>
+                            </div>
+                            <div class="grid grid-cols-[96px_10px_1fr] gap-y-1">
+                                <span>Tanggal SO</span><span>:</span><b id="so-r-tgl-so">-</b>
+                                <span>Tanggal Cetak</span><span>:</span><b id="so-r-tgl-cetak">-</b>
+                                <span>Jenis SO</span><span>:</span><b>SO REGULAR TOKO</b>
+                            </div>
+                            <div class="text-[11px] text-slate-500 self-start">Hal: 1 / 1</div>
+                        </div>
+                        <div class="overflow-x-auto px-2 pb-2">
+                            <table class="so-grid">
+                                <thead>
+                                    <tr>
+                                        <th rowspan="2">Rak</th>
+                                        <th rowspan="2">Sub dept</th>
+                                        <th rowspan="2">PLU</th>
+                                        <th rowspan="2">Barcode</th>
+                                        <th rowspan="2">Deskripsi</th>
+                                        <th rowspan="2">Stock Fisik</th>
+                                        <th rowspan="2">Onhand</th>
+                                        <th>Selisih Rupiah</th>
+                                    </tr>
+                                    <tr><th>NSB</th></tr>
+                                </thead>
+                                <tbody id="so-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-2.5 rounded-xl shadow-xs flex flex-col sm:flex-row gap-3 justify-between items-center">
+                        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
+                            <button id="so-tab-selisih-btn" onclick="soSetTab('selisih')" class="px-3.5 py-1.5 rounded-md text-xs font-bold bg-white text-slate-800 border border-slate-300">Laporan Selisih SO (0)</button>
+                            <button id="so-tab-semua-btn" onclick="soSetTab('semua')" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-500">Semua Item SO (0)</button>
+                        </div>
+                        <div class="relative w-full sm:w-80">
+                            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input id="so-search" oninput="soSetSearch(this.value)" placeholder="Cari Rak, PLU, Barcode, Deskripsi..." class="w-full pl-9 pr-3 py-2 bg-white border border-slate-400 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-alfa-blue">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 4: RETUR BARANG ==================== -->
+                <section id="view-retur" class="view-section hidden max-w-6xl space-y-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <div class="bg-white/95 p-4 rounded-2xl border border-white shadow-xs space-y-3">
+                            <h3 class="text-xs font-extrabold uppercase text-slate-800 border-b border-slate-100 pb-2">Buat Dokumen Retur (NRB)</h3>
+                            <form onsubmit="submitRetur(event)" class="space-y-3 text-xs">
+                                <div>
+                                    <label class="block font-bold text-slate-600 mb-1">Tujuan Retur</label>
+                                    <select id="retur-dest" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-semibold">
+                                        <option value="DC PALEMBANG (WAREHOUSE)">DC PALEMBANG (WAREHOUSE)</option>
+                                        <option value="SUPPLIER BKL (SARI ROTI / WALLS)">SUPPLIER BKL (SARI ROTI / WALLS)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-slate-600 mb-1">Pilih Barang (PLU)</label>
+                                    <select id="retur-plu" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white"></select>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block font-bold text-slate-600 mb-1">Qty Retur</label>
+                                        <input type="number" id="retur-qty" required min="1" value="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl font-mono font-bold">
+                                    </div>
+                                    <div>
+                                        <label class="block font-bold text-slate-600 mb-1">Alasan Retur</label>
+                                        <select id="retur-reason" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white">
+                                            <option value="Expired / Mendekati ED">Expired / Near ED</option>
+                                            <option value="Kemasan Rusak / Bocor">Kemasan Rusak</option>
+                                            <option value="Salah Kirim DC">Salah Kirim DC</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-xs transition">
+                                    Simpan Nota Retur (lokal)
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="lg:col-span-2 bg-white/95 rounded-2xl border border-white shadow-xs overflow-hidden">
+                            <div class="p-4 border-b border-slate-100">
+                                <h3 class="text-xs font-extrabold uppercase text-slate-800">Daftar Nota Retur Barang (NRB)</h3>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-[10.5px] font-bold uppercase text-slate-500 border-b border-slate-200">
+                                            <th class="py-2.5 px-3">No. NRB</th>
+                                            <th class="py-2.5 px-3">Tujuan</th>
+                                            <th class="py-2.5 px-3">Barang</th>
+                                            <th class="py-2.5 px-3 text-center">Qty</th>
+                                            <th class="py-2.5 px-3">Alasan</th>
+                                            <th class="py-2.5 px-3 text-center">Cetak</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="retur-table-body" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 5: JADWAL SO ==================== -->
+                <section id="view-jadwal-so" class="view-section hidden max-w-6xl space-y-4">
+                    <div class="bg-white/95 rounded-2xl border border-white shadow-xs overflow-hidden">
+                        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                            <div>
+                                <h3 class="text-xs font-extrabold uppercase text-slate-800">Jadwal Stock Opname Harian & Mingguan Toko</h3>
+                                <p class="text-[11px] text-slate-500">Klik tombol status untuk menandai rak telah selesai dilakukan SO</p>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead>
+                                    <tr class="bg-slate-50 text-[10.5px] font-bold uppercase text-slate-500 border-b border-slate-200">
+                                        <th class="py-3 px-4">Hari / Tanggal</th>
+                                        <th class="py-3 px-4">Kode Rak / Modis</th>
+                                        <th class="py-3 px-4">Kategori / Departemen</th>
+                                        <th class="py-3 px-4">PIC Personil</th>
+                                        <th class="py-3 px-4 text-center">Status SO</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="jadwal-so-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 6: LPB (LAPORAN PENERIMAAN BARANG) ==================== -->
+                <section id="view-lpb" class="view-section hidden max-w-6xl space-y-4">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                        <div class="bg-white/95 p-4 rounded-2xl border border-white shadow-xs space-y-3">
+                            <h3 class="text-xs font-extrabold uppercase text-slate-800 border-b border-slate-100 pb-2">Terima Barang Masuk (LPB)</h3>
+                            <form onsubmit="submitLPB(event)" class="space-y-3 text-xs">
+                                <div>
+                                    <label class="block font-bold text-slate-600 mb-1">No. Surat Jalan / Faktur DC</label>
+                                    <input type="text" id="lpb-sj" required value="SJ-DCPLG-26120601" class="w-full px-3 py-2 border border-slate-200 rounded-xl font-mono bg-slate-50">
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-slate-600 mb-1">Pilih Barang (PLU)</label>
+                                    <select id="lpb-plu" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white"></select>
+                                </div>
+                                <div>
+                                    <label class="block font-bold text-slate-600 mb-1">Qty Diterima (Pcs)</label>
+                                    <input type="number" id="lpb-qty" required min="1" value="24" class="w-full px-3 py-2 border border-slate-200 rounded-xl font-mono font-bold">
+                                </div>
+                                <button type="submit" class="w-full py-2.5 bg-alfa-blue hover:bg-blue-800 text-white font-bold rounded-xl shadow-xs transition">
+                                    Simpan LPB (lokal)
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="lg:col-span-2 bg-white/95 rounded-2xl border border-white shadow-xs overflow-hidden">
+                            <div class="p-4 border-b border-slate-100">
+                                <h3 class="text-xs font-extrabold uppercase text-slate-800">Riwayat LPB (Barang Masuk DC / BKL)</h3>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-[10.5px] font-bold uppercase text-slate-500 border-b border-slate-200">
+                                            <th class="py-2.5 px-3">No. LPB</th>
+                                            <th class="py-2.5 px-3">No. Surat Jalan</th>
+                                            <th class="py-2.5 px-3">Barang</th>
+                                            <th class="py-2.5 px-3 text-center">Qty Masuk</th>
+                                            <th class="py-2.5 px-3">Waktu</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="lpb-table-body" class="divide-y divide-slate-100"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 7: PENJUALAN PPS PERNIK ==================== -->
+                <section id="view-pps-pernik" class="view-section hidden max-w-6xl space-y-4">
+                    <div class="bg-white/95 p-4 rounded-2xl border border-white shadow-xs flex flex-wrap items-end gap-3">
+                        <div>
+                            <h3 class="text-xs font-extrabold uppercase text-slate-800">Report PPS (server)</h3>
+                            <p class="text-[11px] text-slate-500">Laporan report_pps dari server pusat</p>
+                        </div>
+                        <div class="flex-1 min-w-[200px]">
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Parameter tambahan (opsional)</label>
+                            <input id="pps-param" placeholder="contoh: tanggal=06-12-2026" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs">
+                        </div>
+                        <button onclick="runToko('report_pps','pps-param','pps-status','pps-wrap')" class="bg-alfa-red hover:bg-alfa-redDark text-white px-4 py-2 rounded-xl text-xs font-bold">Muat Report PPS</button>
+                    </div>
+                    <p id="pps-status" class="text-[11px] text-slate-500"></p>
+                    <div id="pps-wrap" class="bg-white/95 rounded-2xl border border-white shadow-xs overflow-hidden"></div>
+                </section>
+
+                <!-- ==================== VIEW 8: PENJUALAN SEMENTARA ==================== -->
+                <section id="view-penjualan-sementara" class="view-section hidden max-w-6xl space-y-4">
+                    <div class="bg-white/95 p-4 rounded-2xl border border-white shadow-xs flex flex-wrap items-end gap-3">
+                        <div>
+                            <h3 class="text-xs font-extrabold uppercase text-slate-800">Penjualan Sementara (server)</h3>
+                            <p class="text-[11px] text-slate-500">Laporan daily_report_online dari server pusat</p>
+                        </div>
+                        <div class="flex-1 min-w-[200px]">
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Parameter tambahan (opsional)</label>
+                            <input id="ps-param" placeholder="contoh: tanggal=06-12-2026" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs">
+                        </div>
+                        <button onclick="runToko('daily_report_online','ps-param','ps-status','ps-wrap')" class="bg-alfa-blue hover:bg-blue-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            <span>Tarik Data Terbaru</span>
+                        </button>
+                    </div>
+                    <p id="ps-status" class="text-[11px] text-slate-500"></p>
+                    <div id="ps-wrap" class="bg-white/95 rounded-2xl border border-white shadow-xs overflow-hidden"></div>
+                </section>
+
+                <!-- ==================== VIEW 9: PLANOGRAM ==================== -->
+                <section id="view-planogram" class="view-section hidden max-w-6xl space-y-4">
+                    <div class="bg-white/95 p-4 rounded-2xl border border-white shadow-xs flex items-center justify-between gap-3">
+                        <div>
+                            <h2 id="pl-title" class="text-lg font-extrabold text-slate-900">Planogram</h2>
+                            <p id="pl-subtitle" class="text-[11px] text-slate-500">-</p>
+                        </div>
+                        <button onclick="plMuat()" title="Muat ulang rak" class="p-2 rounded-xl bg-white border border-slate-200 text-alfa-red hover:bg-red-50"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>
+                    </div>
+                    <div class="bg-white/95 p-4 rounded-2xl border border-white shadow-xs flex flex-wrap items-end gap-3">
+                        <div class="flex-1 min-w-[200px]">
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Rak Reguler</label>
+                            <select id="pl-rack-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold"></select>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Atau ketik kode rak</label>
+                            <input id="pl-rack-input" placeholder="contoh: A11" autocomplete="off" class="px-3 py-2 border border-slate-200 rounded-xl text-xs uppercase">
+                        </div>
+                        <button onclick="plMuat()" class="bg-alfa-blue hover:bg-blue-800 text-white px-4 py-2 rounded-xl text-xs font-bold">Muat Rak</button>
+                    </div>
+                    <p id="pl-status" class="text-[11px] text-slate-500"></p>
+                    <div class="bg-white/95 p-4 rounded-2xl border border-white shadow-xs">
+                        
+                        <div class="overflow-x-auto">
+                            <table class="pl-table w-full text-left border-collapse text-xs">
+                                <thead id="pl-head"></thead>
+                                <tbody id="pl-body" class="font-bold"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 10: CEK HARGA ==================== -->
+                <section id="view-cek-harga" class="view-section hidden max-w-4xl space-y-4">
+                    <div class="bg-white/95 p-5 rounded-2xl border border-white shadow-xs space-y-4">
+                        <div class="relative">
+                            <i data-lucide="scan-barcode" class="w-5 h-5 text-alfa-red absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="cek-harga-input" oninput="renderCekHarga()" placeholder="Scan Barcode atau ketik PLU / Nama Produk..." class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-alfa-red">
+                        </div>
+
+                        <div id="cek-harga-results" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- Price cards injected via JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 11: STORE REPORT ==================== -->
+                <section id="view-store-report" class="view-section hidden max-w-6xl space-y-4">
+                    <div class="bg-white/95 p-4 rounded-2xl border border-white shadow-xs flex flex-wrap items-end gap-3">
+                        <div class="flex-1 min-w-[220px]">
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Jenis Laporan Toko</label>
+                            <select id="tk-key" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs bg-white"></select>
+                        </div>
+                        <div class="min-w-[180px]">
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Parameter tambahan</label>
+                            <input id="tk-param" placeholder="contoh: tanggal=06-12-2026" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs">
+                        </div>
+                        <button onclick="runToko(document.getElementById('tk-key').value,'tk-param','tk-status','tk-wrap')" class="bg-alfa-blue hover:bg-blue-800 text-white px-4 py-2 rounded-xl text-xs font-bold">Muat</button>
+                        <button onclick="tkCsv()" class="bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold">Unduh CSV</button>
+                    </div>
+
+                    <div class="bg-white/95 p-4 rounded-2xl border border-white shadow-xs flex flex-wrap items-end gap-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Daily Perform dari</label>
+                            <input type="date" id="dp-dari" class="px-3 py-2 border border-slate-200 rounded-xl text-xs">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">sampai</label>
+                            <input type="date" id="dp-sampai" class="px-3 py-2 border border-slate-200 rounded-xl text-xs">
+                        </div>
+                        <button onclick="openDailyPerform()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-bold">Buka PDF Daily Perform</button>
+                    </div>
+
+                    <p id="tk-status" class="text-[11px] text-slate-500"></p>
+                    <div id="tk-wrap" class="bg-white/95 rounded-2xl border border-white shadow-xs overflow-hidden"></div>
+                </section>
+
+                <!-- ==================== VIEW 12: CHAT INTERNAL TOKO ==================== -->
+                <section id="view-chat" class="view-section hidden max-w-4xl">
+                    <div class="bg-white/95 rounded-2xl border border-white shadow-xs overflow-hidden flex flex-col h-[500px]">
+                        <div class="p-3.5 bg-alfa-blue text-white flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-bold text-xs">AC</div>
+                                <div>
+                                    <h3 class="text-xs font-bold">Grup Koordinasi Toko & Area Coordinator (AC)</h3>
+                                    <p class="text-[10px] text-blue-100"><span id="chat-sub">-</span></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="chat-messages-box" class="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/60">
+                            <!-- Chat messages injected via JS -->
+                        </div>
+
+                        <form onsubmit="sendChatMessage(event)" class="p-3 bg-white border-t border-slate-200 flex gap-2">
+                            <input type="text" id="chat-input" required placeholder="Ketik pesan operasional toko..." class="flex-1 px-3.5 py-2 bg-slate-100 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-alfa-blue">
+                            <button type="submit" class="bg-alfa-red hover:bg-alfa-redDark text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1">
+                                <span>Kirim</span>
+                                <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- ==================== VIEW 13: MONITORING SISTEM ==================== -->
+                <section id="view-monitoring" class="view-section hidden max-w-6xl space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white/95 p-4 rounded-2xl border border-white shadow-xs">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase">Server Lokal (server_1.py)</p>
+                            <h4 id="mon-local" class="text-sm font-extrabold text-slate-500 mt-0.5">MENGECEK</h4>
+                            <p id="mon-local-sub" class="text-[10px] text-slate-500 mt-0.5"></p>
+                        </div>
+                        <div class="bg-white/95 p-4 rounded-2xl border border-white shadow-xs">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase">Koneksi Alfastore (via /status)</p>
+                            <h4 id="mon-remote" class="text-sm font-extrabold text-slate-500 mt-0.5">-</h4>
+                            <p id="mon-remote-sub" class="text-[10px] text-slate-500 mt-0.5"></p>
+                        </div>
+                        <div class="bg-white/95 p-4 rounded-2xl border border-white shadow-xs">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase">Kode Toko Aktif</p>
+                            <h4 id="mon-store" class="text-sm font-extrabold text-slate-800 mt-0.5">-</h4>
+                            <p id="mon-store-sub" class="text-[10px] text-slate-500 mt-0.5"></p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/95 rounded-2xl border border-white shadow-xs p-4 space-y-2">
+                        <h3 class="text-xs font-extrabold uppercase text-slate-800 mb-2">Log Aktivitas</h3>
+                        <div id="monitoring-logs" class="space-y-1.5 font-mono text-[11px] text-slate-600"></div>
+                    </div>
+                </section>
+
+                        </main>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: LOGIN KODE TOKO ==================== -->
+    <div id="modal-login" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-xs w-full overflow-hidden shadow-2xl">
+            <div class="bg-alfa-red text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider">Login Kode Toko</h3>
+                <button type="button" onclick="closeModal('modal-login')" class="text-white/80 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <form onsubmit="doStoreLogin(event)" class="p-5 space-y-4 text-xs">
+                <div>
+                    <label class="block font-bold text-slate-700 mb-1">Kode Toko</label>
+                    <input type="text" id="login-store-code" required autocomplete="off" placeholder="contoh: P963" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl font-mono uppercase font-bold text-center text-base">
+                </div>
+                <button type="submit" class="w-full bg-alfa-blue hover:bg-blue-800 text-white py-2.5 rounded-xl font-bold">Masuk</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: PRINT PRICE TAG / NOTA RETUR ==================== -->
+    <div id="modal-print" class="fixed inset-0 bg-slate-900/50 z-50 hidden items-center justify-center p-4 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl max-w-sm w-full overflow-hidden shadow-2xl">
+            <div class="bg-slate-800 text-white px-4 py-3 flex items-center justify-between no-print">
+                <span class="text-xs font-bold">Preview Cetak Dokumen / Label</span>
+                <button onclick="closeModal('modal-print')" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div id="printable-area" class="p-5"></div>
+            <div class="p-3 bg-slate-50 border-t border-slate-200 flex gap-2 no-print">
+                <button onclick="window.print()" class="flex-1 bg-alfa-red text-white py-2 rounded-xl text-xs font-bold">Cetak Sekarang</button>
+                <button onclick="closeModal('modal-print')" class="px-4 py-2 bg-slate-200 text-slate-700 rounded-xl text-xs font-bold">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+/* ================= KONFIGURASI DATA (dari index.html) ================= */
+const RAK = {
+  r979: ["1595","5330","5867","113079","118898","120333","120766","120767","192730","196009","230169","230170","244111","400552","401181","401698","406643","413095","414212","414633","415196","417804","417805","421454","421456","423992","425651","432393","435578","435736","440715","441258","443194","443704","445037","465695","465771","990055"],
+  rz51: ["421454","76272","5271","101195","404406","5272","459296","459297","449977","449952","460903","460904","2608","459332","432039","263571","462257","460690","2617","441338","428124","199966","262023","440274","210036","465771","435736","428662","428660","435578","423992","417805","417806","417804","459704","425599","451275","425598","425597","415196","121236","418417","429581","422722","465878","461571","440646","440647","440648","461572"]
+};
+RAK.rz51 = ["113079", "1352", "417805", "1595", "423992", "435578", "414633", "413095", "103002", "103003", "465695", "244111", "421456", "441259", "421454", "435736", "112393", "441261", "465771", "447895", "192730", "440715", "459301", "459300", "444155", "447261", "120333", "230170", "230169", "5330", "196009", "401181", "415196", "120766", "432393", "120767", "410190", "5867", "401698", "406643", "404759", "990055"];
+
+const TOKO_LAPORAN = [
+  ["daily_report_online", "Daily Report Online"],
+  ["detail_sarana_promosi", "Detail Sarana Promosi"],
+  ["laporan_barang_hilang_per_item", "Report Barang Hilang per Item"],
+  ["laporan_perform_per_rak_detail", "Report Perform per Rak (Detail)"],
+  ["laporan_perform_per_rak_total", "Report Perform per Rak (Total)"],
+  ["laporan_plu_tak_main_toko", "Laporan Barang yang Tidak Main di Toko"],
+  ["new_setoran_kasir", "Setoran per Kasir (Baru)"],
+  ["penjualan_per_kasir", "Laporan Penjualan per Kasir"],
+  ["rekap_kerja_sama_tenant", "Rekap Kerja Sama Tenant"],
+  ["rekap_sarana_promosi", "Rekap Sarana Promosi"],
+  ["rep_gabungan_23_24", "Report Gabungan 23/24"],
+  ["report_pps", "Report PPS"],
+  ["rpt_100_flop_item", "100 Flop Item"],
+  ["rpt_overstock", "Report Overstock by Item"],
+  ["rpt_plu_discontinue", "Laporan Barang Status Tag Discontinue (DGS)"],
+  ["setoran_per_kasir_detail_EDC", "Setoran per Kasir Detail - EDC"],
+  ["setoran_per_kasir_detail_NC_KIOSK", "Setoran per Kasir Detail - NC Kiosk"],
+  ["setoran_per_kasir_detail_dompetku", "Setoran per Kasir Detail - Dompetku"],
+  ["setoran_per_kasir_detail_feebase", "Setoran per Kasir Detail - Feebase"],
+  ["setoran_per_kasir_detail_kartu", "Setoran per Kasir Detail - Kartu"],
+  ["setoran_per_kasir_detail_non_commerce", "Setoran per Kasir Detail - Non Commerce"],
+  ["setoran_per_kasir_detail_tipe_kartu", "Setoran per Kasir Detail - Tipe Kartu"],
+  ["setoran_per_kasir_detail_voucher", "Setoran per Kasir Detail - Voucher"]
+];
+
+const PL_COLS = [
+  ["SLV", ["slvnya", "slv", "shelve"]],
+  ["NO", ["nonya", "no", "lubang"]],
+  ["Min Dis", ["mindis", "min_disp"]],
+  ["PLU", ["plunya", "plu"]],
+  ["Barcode", []],
+  ["Description", ["descp", "description", "nama"]],
+  ["Harga Jual", ["price_sale", "harga_jual", "harga"]],
+  ["OH", []],
+  ["RH", ["retur_day", "rh"]]
+];
+
+const PL_NUM = new Set(["Min Dis", "Harga Jual", "OH", "RH", "SLV", "NO"]);
+const PRICE_KEYS = ["price_sale", "harga_jual", "harga"];
+const SO_JENIS = [
+  ["prosentase_so", "Prosentase SO"],
+  ["csel_all_so_absolute_desc", "Cetak Selisih Semua | Absolute Desc"],
+  ["csel_last_so_absolute_desc", "Cetak Selisih Terakhir | Absolute Desc"],
+  ["csel_all_so_limit_absolute_desc", "Cetak Selisih Per Limit | Absolute Desc (semua)"],
+  ["csel_last_so_limit_absolute_desc", "Cetak Selisih Per Limit | Absolute Desc (terakhir)"],
+  ["csel_all_so_per_rak", "Cetak Selisih Semua | Per Rak"],
+  ["csel_all_so_all_per_subdept", "Cetak Selisih Semua | Per Subdept"],
+  ["csel_last_so_per_subdept", "Cetak Selisih Terakhir | Per Subdept"]
+];
+const CUSTOM_KEY = "rak_custom";
+const STORE_KEY = "so_store";
+
+const SIS_MENUS = [
+  { id: "oh", label: "OH", color: "indigo", subtitle: "Tabel stok OH dipindah ke menu 979&251" },
+  { id: "979-251", label: "979&Z51", color: "indigo", subtitle: "Saldo akhir, fisik & selisih rak 979 dan Z51" },
+  { id: "so", label: "SO", color: "red", subtitle: "Stock Opname - selisih laporan server vs Stock Onhand" },
+  { id: "retur", label: "RETUR BARANG", color: "green", subtitle: "Nota Retur Barang - tersimpan lokal" },
+  { id: "jadwal-so", label: "JADWAL SO", color: "pink", subtitle: "Jadwal Stock Opname - tersimpan lokal" },
+  { id: "lpb", label: "LPB", color: "green", subtitle: "Laporan Penerimaan Barang - tersimpan lokal" },
+  { id: "pps-pernik", label: "PENJUALAN PPS PERNIK", color: "purple", subtitle: "Laporan report_pps dari server" },
+  { id: "penjualan-sementara", label: "PENJUALAN SEMENTARA", color: "blue", subtitle: "Laporan daily_report_online dari server" },
+  { id: "planogram", label: "PLANOGRAM", color: "indigo", subtitle: "Planogram rak dari server, lengkap dengan barcode & OH" },
+  { id: "cek-harga", label: "CEK HARGA", color: "indigo", subtitle: "Pencarian PLU, barcode & harga dari server" },
+  { id: "store-report", label: "STORE REPORT", color: "indigo", subtitle: "Laporan toko & Daily Perform dari server" },
+  { id: "chat", label: "CHAT", color: "green", subtitle: "Catatan internal kru toko - tersimpan lokal" },
+  { id: "monitoring", label: "MONITORING", color: "indigo", subtitle: "Status server lokal & koneksi ke Alfastore" }
+];
+
+/* ================= HELPER ================= */
+const $ = id => document.getElementById(id);
+const enc = encodeURIComponent;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pnum = v => { const n = parseFloat(String(v ?? "").replace(/,/g, "").trim()); return isNaN(n) ? null : n; };
+const nint = n => (n == null ? "-" : Number(n).toLocaleString("id-ID"));
+const formatRp = n => (n == null ? "-" : "Rp " + Math.round(n).toLocaleString("en-US"));
+const pad = n => String(n).padStart(2, "0");
+const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const toDdMmYyyy = iso => { const [y, m, d] = iso.split("-"); return `${d}-${m}-${y}`; };
+const storeValid = v => /^[A-Z0-9]{3,10}$/.test(v);
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } };
+const lsSet = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const icons = () => { if (window.lucide) lucide.createIcons(); };
+const setStatus = (id, msg) => { const el = $(id); if (el) el.textContent = msg; };
+
+function plPick(row, keys) {
+  const map = {};
+  Object.keys(row || {}).forEach(k => map[k.toLowerCase()] = row[k]);
+  for (const k of keys) { const v = map[k.toLowerCase()]; if (v !== undefined && v !== null) return v; }
+  return "";
+}
+
+function parseItems(html) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const meta = {};
+  doc.querySelectorAll("tr").forEach(tr => {
+    const cells = Array.from(tr.children).map(c => c.textContent.replace(/\s+/g," ").trim()).filter(Boolean);
+    for (let i = 0; i < cells.length - 1; i++) {
+      const k = cells[i].replace(/:$/,"").toLowerCase();
+      if (["report","toko","tanggal so","tanggal cetak","jenis so"].includes(k) && cells[i+1] !== ":") meta[k] = cells[i+1].replace(/^:\s*/,"");
+    }
+  });
+  const table = doc.querySelector("table.report-contain") || doc.querySelector("table");
+  if (!table) return { meta, items: [] };
+  const rows = Array.from(table.querySelectorAll("tr"));
+  const hdr = rows.find(r => /fisik/i.test(r.textContent) && r.children.length >= 3);
+  if (!hdr) return { meta, items: [] };
+  const heads = Array.from(hdr.children).map(c => c.textContent.replace(/\s+/g," ").trim().toLowerCase());
+  const idx = re => heads.findIndex(t => re.test(t));
+  const iPlu = idx(/^plu$/), iNama = idx(/nama|deskripsi/), iRack = idx(/^rack$|^rak$/), iFisik = idx(/fisik/); const iSub = idx(/sub\s*dept/);
+  const items = [];
+  rows.slice(rows.indexOf(hdr) + 1).forEach(r => {
+    const c = Array.from(r.children).map(x => x.textContent.replace(/\s+/g," ").trim());
+    if (c.length < 3) return;
+    // Posisi kolom: dari kiri jika jumlah kolom sama dengan header, selain itu dari kanan
+    const off = c.length === heads.length ? 0 : c.length - heads.length;
+    const get = i => { const k = i + off; return (i >= 0 && k >= 0 && k < c.length) ? c[k] : ""; };
+    const plu = get(iPlu);
+    const fisik = pnum(get(iFisik));
+    if (!plu || !/\d/.test(plu) || fisik === null) return;   // subtotal/judul/baris kosong: lewati
+    const rp = pnum(c[c.length - 1]);                         // kosong = null (tetap ditampilkan)
+    items.push({ plu, nama: get(iNama), rack: get(iRack), sub: get(iSub), fisik, rp });
+  });
+  return { meta, items };
+}
+
+
+function showToast(msg, type = "success") {
+  const container = $("toast-container");
+  const el = document.createElement("div");
+  const bg = type === "error" ? "bg-alfa-red" : type === "info" ? "bg-alfa-blue" : "bg-slate-900";
+  el.className = `${bg} text-white px-3.5 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 pointer-events-auto transition-all duration-300 translate-y-2 opacity-0`;
+  el.innerHTML = `<span>${esc(msg)}</span>`;
+  container.appendChild(el);
+  requestAnimationFrame(() => el.classList.remove("translate-y-2", "opacity-0"));
+  setTimeout(() => { el.classList.add("opacity-0", "translate-y-2"); setTimeout(() => el.remove(), 300); }, 3000);
+}
+const toast = msg => showToast(msg, "info");
+
+/* ================= SERVER ================= */
+async function fetchText(url) {
+  let res;
+  try { res = await fetch(url); }
+  catch { throw new Error("Tidak dapat terhubung ke server. Pastikan server_1.py berjalan."); }
+  const text = await res.text();
+  if (!res.ok) { let msg = `HTTP ${res.status}`; try { msg = JSON.parse(text).message || msg; } catch {} throw new Error(msg); }
+  return text;
+}
+async function fetchJson(url) { return JSON.parse(await fetchText(url)); }
+const rowsOf = j => (Array.isArray(j) ? j : (j && Array.isArray(j.data) ? j.data : []));
+
+// Data produk (descp, barcode, planogram, tag, onhand, harga) dari /produk, dipecah per 150 PLU
+async function fetchProducts(plus) {
+  const map = new Map();
+  const uniq = [...new Set(plus.filter(Boolean).map(String))];
+  for (let i = 0; i < uniq.length; i += 150) {
+    const j = await fetchJson(`/produk?storeId=${enc(storeCode)}&plu=${enc(uniq.slice(i, i + 150).join(","))}`);
+    Object.entries(j || {}).forEach(([k, v]) => { if (v) map.set(String(k), v); });
+  }
+  return map;
+}
+
+async function fetchOnhandMap(plus) {
+  const uniq = [...new Set(plus.filter(Boolean).map(String))];
+  const map = new Map();
+  for (let i = 0; i < uniq.length; i += 150) {
+    const j = await fetchJson(`/onhand?storeId=${enc(storeCode)}&plu=${enc(uniq.slice(i, i + 150).join(","))}`);
+    Object.entries(j || {}).forEach(([k, v]) => { const n = pnum(v); if (n !== null) map.set(String(k), n); });
+  }
+  return map;
+}
+
+/* ================= LOG & MONITORING ================= */
+const mon = { local: { ok: null, msg: "Mengecek..." }, remote: { ok: null, msg: "Menunggu kode toko" } };
+const monLogs = [];
+function logMon(text) {
+  const t = new Date().toTimeString().slice(0, 8);
+  monLogs.unshift(`[${t}] ${text}`);
+  monLogs.splice(50);
+  renderMonitoring();
+}
+function renderMonitoring() {
+  const paint = (id, ok) => { $(id).className = `text-sm font-extrabold mt-0.5 ${ok === true ? "text-emerald-600" : ok === false ? "text-alfa-red" : "text-slate-500"}`; };
+  $("mon-local").textContent = mon.local.ok === true ? "AKTIF" : mon.local.ok === false ? "TIDAK TERHUBUNG" : "MENGECEK";
+  paint("mon-local", mon.local.ok);
+  $("mon-local-sub").textContent = mon.local.msg;
+  $("mon-remote").textContent = mon.remote.ok === true ? "TERHUBUNG" : mon.remote.ok === false ? "GAGAL" : "-";
+  paint("mon-remote", mon.remote.ok);
+  $("mon-remote-sub").textContent = mon.remote.msg;
+  $("mon-store").textContent = storeCode || "-";
+  $("mon-store-sub").textContent = storeName || "Nama toko belum diketahui";
+  $("monitoring-logs").innerHTML = monLogs.length
+    ? monLogs.map(l => `<div class="p-2 bg-slate-50 rounded-lg border border-slate-200/70">${esc(l)}</div>`).join("")
+    : `<div class="p-2 text-slate-400">Belum ada aktivitas.</div>`;
+}
+async function checkLocalServer() {
+  try {
+    const res = await fetch("/status");   // tanpa storeId server membalas 400 = server hidup
+    mon.local = { ok: res.status === 400 || res.ok, msg: res.status === 400 ? "server_1.py merespons" : `HTTP ${res.status}` };
+  } catch {
+    mon.local = { ok: false, msg: "Tidak terhubung ke server_1.py" };
+  }
+  renderMonitoring();
+}
+
+/* ================= SESSION & TOKO ================= */
+let storeCode = (localStorage.getItem(STORE_KEY) || "").toUpperCase();
+let storeName = "";
+let userSession = lsGet("sis_user_v3", { userName: "", role: "ACOS", dcCode: "", storeName: "" });
+let currentView = "home";
+let storeTimer = null;
+
+function saveSession() { lsSet("sis_user_v3", userSession); }
+
+function syncUserUI() {
+  $("sidebar-user-name").textContent = userSession.userName || "-";
+  $("sidebar-user-role").textContent = `${storeName || userSession.storeName || "-"} / ${userSession.role} (${storeCode || "-"})`;
+  $("header-store-info").textContent = `${storeName || userSession.storeName || "-"} / ${userSession.dcCode || "-"} / ${storeCode || "-"}`;
+  $("chat-sub") && ($("chat-sub").textContent = `${storeName || "-"} (${storeCode || "-"})`);
+}
+
+async function loadStoreName() {
+  if (!storeCode) return;
+  try {
+    const j = await fetchJson(`/status?storeId=${enc(storeCode)}`);
+    const row = Array.isArray(j) ? (j[0] || {}) : (j.data ?? j);
+    const name = row.nama_toko ?? row.namaToko ?? row.store_name ?? row.storeName ?? row.nama ?? row.name ?? "";
+    storeName = String(name).trim() || userSession.storeName || "";
+    mon.remote = { ok: true, msg: `Status toko ${storeCode} diterima` };
+    logMon(`Status toko ${storeCode} berhasil dimuat`);
+  } catch (e) {
+    storeName = userSession.storeName || "";
+    mon.remote = { ok: false, msg: e.message };
+    logMon(`Gagal memuat status toko: ${e.message}`);
+  }
+  syncUserUI();
+}
+
+function applyStore(code) {
+  storeCode = code;
+  localStorage.setItem(STORE_KEY, code);
+  storeName = "";
+  inventory = []; invStore = "";
+  soRows = []; plRows = []; plRakAktif = "";
+  syncUserUI();
+  loadStoreName();
+  clearInterval(storeTimer);
+  storeTimer = setInterval(loadStoreName, 60 * 60 * 1000);
+}
+
+function openModal(id) {
+  if (id === "modal-login") $("login-store-code").value = localStorage.getItem(STORE_KEY) || "";
+  const m = $(id);
+  m.classList.remove("hidden");
+  m.classList.add("flex");
+  if (id === "modal-login") setTimeout(() => $("login-store-code").focus(), 50);
+}
+function closeModal(id) { const m = $(id); m.classList.add("hidden"); m.classList.remove("flex"); }
+
+function doStoreLogin(e) {
+  e.preventDefault();
+  const code = $("login-store-code").value.trim().toUpperCase();
+  if (!storeValid(code)) { toast("Kode toko 3–10 huruf/angka, contoh: P963"); return; }
+  closeModal("modal-login");
+  applyStore(code);
+  toast(`Toko aktif: ${code}`);
+  navigate("home");
+}
+
+function logoutStore() { openModal("modal-login"); }
+
+function resetAllSISData() {
+  if (!confirm("Hapus data lokal SIS (979, retur, LPB, chat, draft SO)?")) return;
+  Object.keys(localStorage).filter(k => k.startsWith("sis_") || k.startsWith("so_draft_")).forEach(k => localStorage.removeItem(k));
+  location.reload();
+}
+
+/* ================= HEADER & SIDEBAR ================= */
+function updateHeaderClock() {
+  const now = new Date();
+  $("header-clock").textContent = `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${now.toTimeString().split(" ")[0]}`;
+}
+
+function getStackedLayerSVG(color, sizeClass = "w-6 h-6") {
+  const palettes = {
+    indigo: { top: "#6366F1", mid: "#4F46E5", bot: "#3730A3" },
+    blue: { top: "#3B82F6", mid: "#2563EB", bot: "#1D4ED8" },
+    red: { top: "#EF4444", mid: "#DC2626", bot: "#B91C1C" },
+    pink: { top: "#EC4899", mid: "#DB2777", bot: "#9D174D" },
+    green: { top: "#65A30D", mid: "#4D7C0F", bot: "#3F6212" },
+    purple: { top: "#A855F7", mid: "#7E22CE", bot: "#581C87" }
+  };
+  const p = palettes[color] || palettes.indigo;
+  return `<svg viewBox="0 0 24 24" class="${sizeClass}" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <path d="M12 3L21 7.5L12 12L3 7.5L12 3Z" fill="${p.top}"/>
+    <path d="M3 12L12 16.5L21 12" stroke="${p.mid}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M3 16.5L12 21L21 16.5" stroke="${p.bot}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+function renderSidebarMenus() {
+  $("sidebar-menu-list").innerHTML = SIS_MENUS.map(m => {
+    const active = currentView === m.id ? "bg-white text-slate-900 font-bold shadow-2xs" : "text-slate-700 hover:bg-white/60 font-semibold";
+    return `<button onclick="navigate('${m.id}')" id="nav-${m.id}" class="sidebar-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[11px] transition-all ${active}">${getStackedLayerSVG(m.color, "w-4 h-4 shrink-0")}<span class="truncate">${m.label}</span></button>`;
+  }).join("");
+}
+
+function renderHomeMenuGrid() {
+  const query = $("home-menu-search").value.toLowerCase().trim();
+  $("clear-menu-search").classList.toggle("hidden", !query);
+  const filtered = SIS_MENUS.filter(m => m.label.toLowerCase().includes(query) || m.subtitle.toLowerCase().includes(query));
+  $("home-menu-grid").innerHTML = filtered.length
+    ? filtered.map(m => `
+        <button onclick="navigate('${m.id}')" class="sis-menu-card rounded-xl p-4 sm:p-5 flex flex-col items-center justify-center text-center min-h-[104px] sm:min-h-[115px] border border-white/80">
+          <div class="mb-2.5">${getStackedLayerSVG(m.color, "w-6 h-6 sm:w-7 sm:h-7")}</div>
+          <span class="text-[10.5px] sm:text-[11.5px] font-bold text-slate-700 tracking-tight uppercase leading-tight">${m.label}</span>
+        </button>`).join("")
+    : `<div class="col-span-full bg-white/80 rounded-2xl p-8 text-center text-xs text-slate-500">Menu "${esc(query)}" tidak ditemukan.</div>`;
+  icons();
+}
+
+function toggleSidebar() {
+  const sidebar = $("sidebar"), backdrop = $("sidebar-backdrop");
+  if (window.innerWidth < 1024) { sidebar.classList.toggle("-translate-x-full"); backdrop.classList.toggle("hidden"); }
+  else sidebar.classList.toggle("hidden");
+}
+
+/* ================= NAVIGASI ================= */
+function navigate(viewId) {
+  currentView = viewId;
+  document.querySelectorAll(".view-section").forEach(s => s.classList.add("hidden"));
+  const target = $(`view-${viewId}`);
+  if (target) target.classList.remove("hidden");
+
+  const homeBtn = $("nav-home");
+  if (viewId === "home") {
+    homeBtn.className = "sidebar-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-bold transition-all bg-white text-slate-800 shadow-xs";
+    $("module-top-bar").classList.add("hidden");
+  } else {
+    homeBtn.className = "sidebar-btn w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-semibold transition-all text-slate-700 hover:bg-white/60";
+    const meta = SIS_MENUS.find(m => m.id === viewId);
+    $("module-top-bar").classList.remove("hidden");
+    $("module-title").textContent = meta ? meta.label : viewId.toUpperCase();
+    $("module-subtitle").textContent = meta ? meta.subtitle : "";
+  }
+  renderSidebarMenus();
+  if (window.innerWidth < 1024) {
+    $("sidebar").classList.add("-translate-x-full");
+    $("sidebar-backdrop").classList.add("hidden");
+  }
+  setModuleActions(viewId);
+  enterView(viewId);
+  window.scrollTo({ top: 0 });
+  icons();
+}
+
+function setModuleActions(viewId) {
+  const btn = "bg-alfa-blue hover:bg-blue-800 text-white px-3 py-1.5 rounded-xl text-xs font-bold";
+  $("module-actions").innerHTML = "";
+}
+
+function enterView(v) {
+  if (v === "home") { renderHomeMenuGrid(); return; }
+  if (v === "monitoring") { checkLocalServer(); if (storeCode) loadStoreName(); else renderMonitoring(); return; }
+  if (v === "chat") { renderChat(); return; }
+  if (v === "jadwal-so") { renderJadwal(); return; }
+  if (v === "store-report") { fillTokoSelect("tk-key"); return; }
+  if (v === "pps-pernik" || v === "penjualan-sementara") return;
+  if (v === "planogram") { plLoadRacks(); return; }
+  if (!storeCode) { toast("Masukkan kode toko dulu"); openModal("modal-login"); return; }
+  if (v === "so") { if (!soRows.length && $("so-date").value) loadSOReport(); else renderSOView(); return; }
+  if (v === "979-251") { ensureInventory().then(() => { renderOHTable(); render979View(); }); return; }
+  if (v === "retur") { ensureInventory().then(() => renderReturView()); return; }
+  if (v === "lpb") { ensureInventory().then(() => renderLPBView()); return; }
+  if (v === "oh") return;   // tabel OH sudah dipindah ke menu 979&251
+  if (v === "cek-harga") { ensureInventory().then(renderCekHarga); return; }
+}
+
+/* ================= MODUL OH (dari /produk + daftar rak index) ================= */
+let inventory = [];
+let invStore = "";
+
+function allPlusWithGroup() {
+  const out = [];
+  const add = (list, group) => {
+    const seen = new Set();
+    (list || []).forEach(p => {
+      const k = String(p);
+      if (!seen.has(k)) { seen.add(k); out.push({ plu: k, group }); }
+    });
+  };
+  add(RAK.r979, "r979");
+  add(RAK.rz51, "rz51");
+  add(lsGet(CUSTOM_KEY, []), "custom");
+  return out;
+}
+
+async function ensureInventory() {
+  if (!storeCode) return;
+  if (invStore === storeCode && inventory.length) return;
+  await refreshInventory();
+}
+
+async function refreshInventory() {
+  if (!storeCode) return toast("Masukkan kode toko dulu");
+  const list = allPlusWithGroup();
+  setStatus("oh-status", `Mengambil data ${list.length} PLU dari server...`);
+  try {
+    const map = await fetchProducts(list.map(x => x.plu));
+    inventory = list.map(({ plu, group }) => {
+      const p = map.get(plu) || null;
+      return {
+        plu, group, found: !!p,
+        barcode: String(plPick(p, ["barcode"])),
+        descp: String(plPick(p, ["descp", "description", "nama"])),
+        planogram: String(plPick(p, ["planogram"])),
+        tag: String(plPick(p, ["tag"])),
+        oh: pnum(plPick(p, ["onhand"])),
+        price: pnum(plPick(p, PRICE_KEYS))
+      };
+    });
+    invStore = storeCode;
+    const found = inventory.filter(i => i.found).length;
+    setStatus("oh-status", `${inventory.length} PLU, data dari server untuk ${found}.`);
+    logMon(`Data OH dimuat: ${found} dari ${inventory.length} PLU`);
+  } catch (e) {
+    setStatus("oh-status", `Gagal: ${e.message}`);
+    logMon(`Gagal memuat data OH: ${e.message}`);
+    toast(e.message);
+  }
+  renderOHTable();
+  fillPluSelect("tx979-plu");
+  fillPluSelect("retur-plu");
+  fillPluSelect("lpb-plu");
+  renderCekHarga();
+}
+
+let zGroup = "ALL", zFilter = "semua", zFisik = {}, zFisikStore = "";
+
+function zLoadFisik() {
+  if (zFisikStore !== storeCode) { zFisik = lsGet("fisik979_" + storeCode, {}); zFisikStore = storeCode; }
+}
+function zSetFisik(plu, val) {
+  zLoadFisik();
+  const n = pnum(val);
+  if (n == null) delete zFisik[plu]; else zFisik[plu] = n;
+  lsSet("fisik979_" + storeCode, zFisik);
+  renderOHTable();
+}
+function zSetGroup(g) { zGroup = g; renderOHTable(); }
+function zSetFilter(f) { zFilter = f; renderOHTable(); }
+
+function zBase() {
+  if (zGroup !== "ALL") return inventory.filter(i => i.group === zGroup);
+  const seen = new Set(), out = [];
+  inventory.forEach(i => { if (!seen.has(i.plu)) { seen.add(i.plu); out.push(i); } });
+  return out;
+}
+
+function renderOHTable() {
+  zLoadFisik();
+  $("z-store").textContent = storeCode || "-";
+  const base = zBase();
+  const tabOn = "py-2.5 rounded-xl text-xs font-extrabold bg-alfa-red text-white";
+  const tabOff = "py-2.5 rounded-xl text-xs font-extrabold text-slate-600";
+  $("z-tab-r979").className = zGroup === "r979" ? tabOn : tabOff;
+  $("z-tab-rz51").className = zGroup === "rz51" ? tabOn : tabOff;
+  $("z-tab-all").className = zGroup === "ALL" ? tabOn : tabOff;
+  $("z-cnt-979").textContent = inventory.filter(i => i.group === "r979").length;
+  $("z-cnt-z51").textContent = inventory.filter(i => i.group === "rz51").length;
+  $("z-cnt-all").textContent = new Set(inventory.map(i => i.plu)).size;
+
+  const chipOn = "px-3 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-white";
+  const chipOff = "px-3 py-1.5 rounded-lg text-[11px] font-bold bg-white border border-slate-200 text-slate-600";
+  ["semua", "pos", "zero", "selisih"].forEach(f => $("z-f-" + f).className = zFilter === f ? chipOn : chipOff);
+
+  const saldo = i => i.oh ?? 0;
+  const dicek = base.filter(i => zFisik[i.plu] !== undefined);
+  const selisih = dicek.filter(i => zFisik[i.plu] !== saldo(i));
+  $("z-st-total").textContent = nint(base.length);
+  $("z-st-saldo").textContent = nint(base.reduce((x, i) => x + saldo(i), 0));
+  $("z-st-pos").textContent = base.filter(i => saldo(i) > 0).length;
+  $("z-st-zero").textContent = base.filter(i => saldo(i) === 0).length;
+  $("z-st-dicek").textContent = dicek.length;
+  $("z-st-selisih").textContent = selisih.length;
+
+  const q = ($("oh-search").value || "").toLowerCase().trim();
+  const rows = base.filter(i => {
+    if (zFilter === "pos" && !(saldo(i) > 0)) return false;
+    if (zFilter === "zero" && saldo(i) !== 0) return false;
+    if (zFilter === "selisih" && !(zFisik[i.plu] !== undefined && zFisik[i.plu] !== saldo(i))) return false;
+    if (q && !`${i.plu} ${i.barcode} ${i.descp} ${i.planogram}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if (!rows.length) {
+    $("oh-table-body").innerHTML = `<tr><td colspan="9" class="py-8 text-center text-slate-500">${inventory.length ? "Tidak ada barang sesuai filter" : "Data belum dimuat. Tekan Refresh."}</td></tr>`;
+    return;
+  }
+  $("oh-table-body").innerHTML = rows.map((i, n) => {
+    const fis = zFisik[i.plu];
+    const sel = fis === undefined ? null : fis - saldo(i);
+    const selCls = sel == null ? "text-slate-300" : sel > 0 ? "text-emerald-600" : sel < 0 ? "text-alfa-red" : "text-slate-500";
+    const selTxt = sel == null ? "—" : (sel > 0 ? "+" : "") + nint(sel);
+    const pill = saldo(i) > 0 ? "bg-blue-50 text-alfa-blue" : "bg-red-50 text-alfa-red";
+    const desc = i.found
+      ? `<div class="font-bold text-slate-800">${esc(i.descp || "-")}</div><div class="text-[10px] font-mono text-slate-400">${esc(i.barcode || "")}</div>`
+      : `<span class="text-slate-400">Data tidak ditemukan</span>`;
+    return `<tr class="hover:bg-slate-50 transition">
+      <td class="py-2.5 px-3 text-center text-slate-500">${n + 1}</td>
+      <td class="py-2.5 px-3 font-mono font-bold text-slate-800">${esc(i.plu)}</td>
+      <td class="py-2.5 px-3">${desc}</td>
+      <td class="py-2.5 px-3 font-mono text-[11px] text-slate-600">${esc(i.planogram || "-")}</td>
+      <td class="py-2.5 px-3 text-center font-bold">${esc(i.tag || "-")}</td>
+      <td class="py-2.5 px-3 text-right">${i.price != null ? formatRp(i.price) : "-"}</td>
+      <td class="py-2.5 px-3 text-center"><span class="px-2.5 py-1 rounded-md font-bold ${pill}">${i.oh == null ? "-" : nint(i.oh)}</span></td>
+      <td class="py-2.5 px-3 text-center"><input type="number" min="0" value="${fis ?? ""}" onchange="zSetFisik('${esc(i.plu)}', this.value)" class="w-20 px-2 py-1 border border-slate-300 rounded-lg text-center font-mono" placeholder="—"></td>
+      <td class="py-2.5 px-3 text-center font-mono font-bold ${selCls}">${selTxt}</td>
+    </tr>`;
+  }).join("");
+}
+
+function zCsv() {
+  zLoadFisik();
+  const rows = zBase();
+  if (!rows.length) return toast("Data belum dimuat");
+  const head = ["No", "PLU", "Deskripsi", "Barcode", "Planogram", "Tag", "Harga", "Saldo Akhir", "Fisik", "Selisih"];
+  const body = rows.map((i, n) => {
+    const f = zFisik[i.plu];
+    return [n + 1, i.plu, i.descp, i.barcode, i.planogram, i.tag, i.price ?? "", i.oh ?? "", f ?? "", f === undefined ? "" : f - (i.oh ?? 0)];
+  });
+  const csv = [head, ...body].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = `Rak_979_Z51_${storeCode}.csv`;
+  a.click();
+}
+
+function fillPluSelect(id) {
+  $(id).innerHTML = inventory.length
+    ? inventory.map(i => `<option value="${esc(i.plu)}">[${esc(i.plu)}] ${esc(i.descp || "-")}${i.oh != null ? ` (OH: ${nint(i.oh)})` : ""}</option>`).join("")
+    : `<option value="">Buka menu OH untuk memuat data</option>`;
+}
+
+/* ================= MODUL 979 & 251 (lokal) ================= */
+function render979View() {
+  fillPluSelect("tx979-plu");
+  $("tx979-total-val").textContent = `Total dokumen: ${list979.length}`;
+  $("tx979-table-body").innerHTML = list979.length ? list979.map(r => `
+    <tr>
+      <td class="py-2.5 px-3 font-mono font-bold text-alfa-blue">${esc(r.docNo)}</td>
+      <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded font-bold text-[10px] ${r.type === "251" ? "bg-red-100 text-alfa-red" : "bg-blue-100 text-alfa-blue"}">${esc(r.type)}</span></td>
+      <td class="py-2.5 px-3 font-semibold text-slate-800">${esc(r.name)}</td>
+      <td class="py-2.5 px-3 text-center font-mono font-bold ${r.qty < 0 ? "text-alfa-red" : "text-emerald-600"}">${esc(r.qty)}</td>
+      <td class="py-2.5 px-3 text-right text-slate-400">-</td>
+      <td class="py-2.5 px-3 text-slate-500">${esc(r.note)}</td>
+    </tr>`).join("")
+    : `<tr><td colspan="6" class="py-6 text-center text-slate-500">Belum ada dokumen tersimpan di perangkat ini</td></tr>`;
+}
+
+function submit979251(e) {
+  e.preventDefault();
+  const type = $("tx979-type").value;
+  const plu = $("tx979-plu").value;
+  const qty = parseInt($("tx979-qty").value);
+  const note = $("tx979-note").value.trim();
+  const prod = inventory.find(i => i.plu === plu);
+  if (!prod || !qty) return toast("Pilih barang dan isi qty");
+  const docNo = `${type}-${storeCode}-${String(list979.length + 1).padStart(3, "0")}`;
+  list979.unshift({ docNo, type, plu, name: prod.descp || plu, qty, note });
+  lsSet("sis_979_v3", list979);
+  $("tx979-note").value = "";
+  render979View();
+  toast(`Dokumen ${docNo} disimpan di perangkat ini`);
+}
+
+/* ================= MODUL SO (laporan server + Stock Onhand) ================= */
+let soDraft = {};
+let soKey = "";
+
+let soSort = "minus", soTab = "selisih", soRakFilter = "ALL", soEditMode = false, soSearch = "";
+
+const soDiffs = rows => rows.filter(i => i.rp != null && i.rp !== 0);
+
+const soCls = v => (v < 0 ? "so-neg" : v > 0 ? "so-pos" : "");
+
+function soVisibleRows() {
+  let rows = soTab === "semua" ? soRows.slice() : soDiffs(soRows);
+  if (soRakFilter !== "ALL") rows = rows.filter(i => (i.rack || "-") === soRakFilter);
+  const q = soSearch.toLowerCase().trim();
+  if (q) rows = rows.filter(i => `${i.rack} ${i.sub} ${i.plu} ${i.barcode} ${i.nama}`.toLowerCase().includes(q));
+  const rp = i => i.rp ?? 0;
+  if (soSort === "minus") rows.sort((x, y) => rp(x) - rp(y));
+  else if (soSort === "plus") rows.sort((x, y) => rp(y) - rp(x));
+  else rows.sort((x, y) => (x.rack || "").localeCompare(y.rack || "") || (x.plu || "").localeCompare(y.plu || ""));
+  return rows;
+}
+
+function soRowHtml(r, rakLabel) {
+  const edited = soDraft[r.plu] !== undefined;
+  const fis = edited ? soDraft[r.plu] : r.fisik;
+  const rp = edited ? null : r.rp;
+  const fisCell = soEditMode
+    ? `<input type="number" value="${fis ?? ""}" onchange="soSetFisik('${esc(r.plu)}', this.value)" class="w-20 px-2 py-1 border border-slate-300 rounded-lg text-right font-mono">`
+    : nint(fis);
+  return `<tr class="border-t border-slate-100 hover:bg-slate-50">
+    <td class="py-2 px-3 font-bold text-slate-800">${esc(rakLabel)}</td>
+    <td class="py-2 px-3 font-mono text-slate-500">${esc(r.sub || "-")}</td>
+    <td class="py-2 px-3 font-mono">${esc(r.plu)}</td>
+    <td class="py-2 px-3 font-mono text-slate-500">${esc(r.barcode || "-")}</td>
+    <td class="py-2 px-3">${esc(r.nama)}</td>
+    <td class="py-2 px-3 text-right font-mono">${fisCell}</td>
+    <td class="py-2 px-3 text-right font-mono">${nint(r.onhand)}</td>
+    <td class="py-2 px-3 text-right font-mono font-semibold ${rp == null ? "" : soCls(rp)}">${rp == null ? "-" : nint(rp)}</td>
+  </tr>`;
+}
+
+function renderSOView() {
+  const diffs = soDiffs(soRows);
+  const minus = diffs.filter(i => i.rp < 0).length;
+  const plus = diffs.filter(i => i.rp > 0).length;
+  const pct = soRows.length ? diffs.length / soRows.length * 100 : 0;
+  const totalRp = soRows.reduce((x, i) => x + (i.rp || 0), 0);
+
+  const raks = [...new Set(soRows.map(i => i.rack || "-"))].sort();
+  if (soRakFilter !== "ALL" && !raks.includes(soRakFilter)) soRakFilter = "ALL";
+  $("so-rak-select").innerHTML = `<option value="ALL">Semua (${raks.length})</option>` +
+    raks.map(r => `<option value="${esc(r)}"${r === soRakFilter ? " selected" : ""}>${esc(r)}</option>`).join("");
+
+  const chip = on => on ? "px-3 py-1.5 rounded-xl text-[11px] font-bold bg-alfa-red text-white" : "px-3 py-1.5 rounded-xl text-[11px] font-bold bg-white/70 text-slate-600";
+  $("so-sort-minus").className = chip(soSort === "minus");
+  $("so-sort-plus").className = chip(soSort === "plus");
+  $("so-sort-rak").className = chip(soSort === "rak");
+
+  $("so-count-minus").textContent = minus;
+  $("so-count-plus").textContent = plus;
+  $("so-pct").textContent = soRows.length ? `Ketidaksesuaian ${pct.toFixed(2)} % • Total selisih ${nint(totalRp)}` : "";
+  const tabOn = "px-3.5 py-1.5 rounded-md text-xs font-bold bg-white text-slate-800 border border-slate-300";
+  const tabOff = "px-3.5 py-1.5 rounded-md text-xs font-bold text-slate-500";
+  $("so-tab-selisih-btn").className = soTab === "selisih" ? tabOn : tabOff;
+  $("so-tab-semua-btn").className = soTab === "semua" ? tabOn : tabOff;
+  $("so-tab-selisih-btn").textContent = `Laporan Selisih SO (${diffs.length})`;
+  $("so-tab-semua-btn").textContent = `Semua Item SO (${soRows.length})`;
+
+  $("so-edit-btn").textContent = soEditMode ? "Selesai Edit" : "Edit SO";
+  $("so-edit-btn").className = soEditMode ? "px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-white" : "px-4 py-2 rounded-xl text-xs font-bold bg-alfa-red hover:bg-alfa-redDark text-white";
+  $("so-r-toko").textContent = `${storeName ? storeName + " " : ""}[${storeCode || "-"}]`;
+  $("so-r-tgl-so").textContent = $("so-date").value ? toDdMmYyyy($("so-date").value) : "-";
+  $("so-r-tgl-cetak").textContent = toDdMmYyyy(todayIso());
+  $("so-r-edit").textContent = Object.keys(soDraft).length;
+
+  if (!soRows.length) {
+    $("so-table-body").innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-500">Tekan ikon refresh untuk mengambil laporan SO</td></tr>`;
+    return;
+  }
+  const rows = soVisibleRows();
+  if (!rows.length) {
+    $("so-table-body").innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-500">${diffs.length ? "Tidak ada barang sesuai filter" : "Tidak ada barang berselisih"}</td></tr>`;
+    return;
+  }
+
+  const groups = new Map();
+  rows.forEach(i => { const k = i.rack || "-"; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); });
+  const keys = [...groups.keys()].sort((x, y) => x.localeCompare(y));
+  let html = "", gF = 0, gO = 0, gR = 0;
+  keys.forEach(k => {
+    let sF = 0, sO = 0, sR = 0;
+    groups.get(k).forEach((r, n) => {
+      const edited = soDraft[r.plu] !== undefined;
+      sF += (edited ? soDraft[r.plu] : r.fisik) || 0;
+      sO += r.onhand || 0;
+      if (!edited) sR += r.rp || 0;
+      html += soRowHtml(r, n === 0 ? k : "");
+    });
+    html += `<tr class="so-sub"><td colspan="5">Sub Total ${esc(k)}</td>
+      <td class="text-right font-mono">${nint(sF)}</td><td class="text-right font-mono">${nint(sO)}</td>
+      <td class="text-right font-mono ${soCls(sR)}">${nint(sR)}</td></tr>`;
+    gF += sF; gO += sO; gR += sR;
+    html += `<tr class="so-gap"><td colspan="8"></td></tr>`;
+  });
+  html += `<tr class="so-total"><td colspan="5">${soTab === "semua" ? "Total Stock Opname" : "Total Selisih Stock Opname"}</td>
+    <td class="text-right font-mono">${nint(gF)}</td><td class="text-right font-mono">${nint(gO)}</td>
+    <td class="text-right font-mono ${soCls(gR)}">${nint(gR)}</td></tr>`;
+  $("so-table-body").innerHTML = html;
+}
+
+function soSetSort(mode) { soSort = mode; renderSOView(); }
+function soSetTab(mode) { soTab = mode; renderSOView(); }
+function soSetRak(v) { soRakFilter = v; renderSOView(); }
+function soSetSearch(v) { soSearch = v; renderSOView(); }
+function soToggleEdit() { soEditMode = !soEditMode; renderSOView(); }
+
+function soSetFisik(plu, val) {
+  const r = soRows.find(x => x.plu === plu);
+  if (!r) return;
+  const fis = pnum(val);
+  if (fis == null) delete soDraft[plu]; else soDraft[plu] = fis;
+  renderSOView();
+}
+
+function soCsv() {
+  const rows = soVisibleRows();
+  if (!rows.length) return toast("Muat laporan SO dulu");
+  const head = ["Rak", "Sub dept", "PLU", "Barcode", "Deskripsi", "Stock Fisik", "Onhand", "Selisih Rp"];
+  const body = rows.map(r => {
+    const edited = soDraft[r.plu] !== undefined;
+    const fis = edited ? soDraft[r.plu] : r.fisik;
+    return [r.rack || "", r.sub || "", r.plu, r.barcode || "", r.nama, fis ?? "", r.onhand ?? "", edited ? "" : (r.rp ?? "")];
+  });
+  const csv = [head, ...body].map(row => row.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = `SO_${storeCode}_${$("so-date").value || todayIso()}.csv`;
+  a.click();
+}
+
+let soReq = 0;
+
+async function loadSOReport() {
+  if (!storeCode) return toast("Masukkan kode toko dulu");
+  const dateIso = $("so-date").value;
+  if (!dateIso) return toast("Pilih tanggal SO");
+  const req = ++soReq;
+  setStatus("so-status", "Proses ambil data: mengambil laporan SO...");
+  try {
+    const html = await fetchText(`/report?storeId=${enc(storeCode)}&dateSo=${enc(toDdMmYyyy(dateIso))}&laporan=${enc("prosentase_so")}`);
+    const parsed = parseItems(html);
+    if (!parsed.items.length) throw new Error("Data barang tidak terbaca dari laporan yang dipilih.");
+    const plus = parsed.items.map(i => i.plu);
+    setStatus("so-status", `Proses ambil data: stok & barcode ${plus.length} PLU...`);
+    let prodMap = new Map(), onMap = new Map();
+    try { prodMap = await fetchProducts(plus); }
+    catch (e) { logMon(`Check Expired gagal, pakai /onhand: ${e.message}`); onMap = await fetchOnhandMap(plus); }
+    if (req !== soReq) return;   // tanggal sudah diganti, hasil lama diabaikan
+
+    soRows = parsed.items.map(i => {
+      const p = prodMap.get(String(i.plu)) || {};
+      return {
+        ...i,
+        onhand: prodMap.size ? pnum(plPick(p, ["onhand"])) : (onMap.get(String(i.plu)) ?? null),
+        barcode: String(plPick(p, ["barcode"]))
+      };
+    });
+    soKey = `so_draft_${storeCode}_${dateIso}`;
+    soDraft = lsGet(soKey, {});
+    const withOh = soRows.filter(r => r.onhand != null).length;
+    setStatus("so-status", `${soRows.length} barang. Stock Onhand terisi untuk ${withOh}.`);
+    logMon(`Laporan SO ${dateIso} dimuat: ${soRows.length} barang`);
+    renderSOView();
+  } catch (e) {
+    if (req !== soReq) return;
+    setStatus("so-status", `Gagal: ${e.message}`);
+    toast(e.message);
+  }
+}
+
+function saveSODraft() {
+  if (!soKey) return toast("Muat laporan SO dulu");
+  lsSet(soKey, soDraft);
+  toast("Draft SO disimpan di perangkat ini (belum dikirim ke server)");
+}
+
+/* ================= MODUL RETUR (lokal) ================= */
+function renderReturView() {
+  fillPluSelect("retur-plu");
+  $("retur-table-body").innerHTML = listRetur.length ? listRetur.map(r => `
+    <tr>
+      <td class="py-2.5 px-3 font-mono font-bold text-emerald-700">${esc(r.nrbNo)}</td>
+      <td class="py-2.5 px-3 text-[11px] font-semibold text-slate-600">${esc(r.dest)}</td>
+      <td class="py-2.5 px-3 font-bold text-slate-800">${esc(r.name)}</td>
+      <td class="py-2.5 px-3 text-center font-mono font-bold">${esc(r.qty)}</td>
+      <td class="py-2.5 px-3 text-slate-500">${esc(r.reason)}</td>
+      <td class="py-2.5 px-3 text-center"><button onclick="printNRB('${esc(r.nrbNo)}')" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 rounded-lg font-bold text-[10px]">Nota</button></td>
+    </tr>`).join("")
+    : `<tr><td colspan="6" class="py-6 text-center text-slate-500">Belum ada nota retur di perangkat ini</td></tr>`;
+}
+
+function submitRetur(e) {
+  e.preventDefault();
+  const dest = $("retur-dest").value;
+  const plu = $("retur-plu").value;
+  const qty = parseInt($("retur-qty").value);
+  const reason = $("retur-reason").value;
+  const prod = inventory.find(i => i.plu === plu);
+  if (!prod || !qty) return toast("Pilih barang dan isi qty");
+  if (prod.oh != null && prod.oh < qty) return toast("Stok OH tidak mencukupi untuk diretur!");
+  const nrbNo = `NRB-${storeCode}-${String(listRetur.length + 1).padStart(3, "0")}`;
+  listRetur.unshift({ nrbNo, dest, plu, name: prod.descp || plu, qty, reason, tgl: toDdMmYyyy(todayIso()) });
+  lsSet("sis_retur_v3", listRetur);
+  renderReturView();
+  toast(`Nota ${nrbNo} disimpan di perangkat ini`);
+}
+
+function printNRB(nrbNo) {
+  const r = listRetur.find(x => x.nrbNo === nrbNo);
+  if (!r) return;
+  $("printable-area").innerHTML = `
+    <div class="font-mono text-xs space-y-2 border border-dashed border-slate-400 p-4">
+      <div class="text-center font-bold border-b border-dashed pb-2"><div>NOTA RETUR BARANG (NRB)</div><div>ALFAMART ${esc(storeName || storeCode)} (${esc(storeCode)})</div></div>
+      <div>NO NRB : ${esc(r.nrbNo)}</div><div>TUJUAN : ${esc(r.dest)}</div><div>TGL    : ${esc(r.tgl)}</div>
+      <div class="border-t border-b border-dashed py-2"><div class="font-bold">[${esc(r.plu)}] ${esc(r.name)}</div><div>QTY RETUR: ${esc(r.qty)} PCS • ALASAN: ${esc(r.reason)}</div></div>
+      <div class="text-[10px] text-center pt-2">TTD PEJABAT TOKO: ${esc(userSession.userName)}</div>
+    </div>`;
+  openModal("modal-print");
+}
+
+/* ================= MODUL JADWAL SO (lokal) ================= */
+function renderJadwal() {
+  $("jadwal-so-body").innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-500">Belum ada jadwal SO. Data jadwal belum tersedia dari server.</td></tr>`;
+}
+
+/* ================= MODUL LPB (lokal) ================= */
+function renderLPBView() {
+  fillPluSelect("lpb-plu");
+  $("lpb-table-body").innerHTML = listLPB.length ? listLPB.map(l => `
+    <tr>
+      <td class="py-2.5 px-3 font-mono font-bold text-alfa-blue">${esc(l.lpbNo)}</td>
+      <td class="py-2.5 px-3 font-mono text-slate-600">${esc(l.sjNo)}</td>
+      <td class="py-2.5 px-3 font-bold text-slate-800">${esc(l.name)}</td>
+      <td class="py-2.5 px-3 text-center font-mono font-bold text-emerald-600">+${esc(l.qty)}</td>
+      <td class="py-2.5 px-3 text-slate-500">${esc(l.time)}</td>
+    </tr>`).join("")
+    : `<tr><td colspan="5" class="py-6 text-center text-slate-500">Belum ada LPB di perangkat ini</td></tr>`;
+}
+
+function submitLPB(e) {
+  e.preventDefault();
+  const sjNo = $("lpb-sj").value.trim();
+  const plu = $("lpb-plu").value;
+  const qty = parseInt($("lpb-qty").value);
+  const prod = inventory.find(i => i.plu === plu);
+  if (!prod || !qty) return toast("Pilih barang dan isi qty");
+  const lpbNo = `LPB-${storeCode}-${String(listLPB.length + 1).padStart(3, "0")}`;
+  const now = new Date();
+  listLPB.unshift({ lpbNo, sjNo, plu, name: prod.descp || plu, qty, time: `${toDdMmYyyy(todayIso())} ${pad(now.getHours())}:${pad(now.getMinutes())}` });
+  lsSet("sis_lpb_v3", listLPB);
+  renderLPBView();
+  toast(`LPB ${lpbNo} disimpan di perangkat ini`);
+}
+
+/* ================= LAPORAN TOKO (server) ================= */
+let tkLast = [];
+let tkLastKey = "";
+
+function fillTokoSelect(id) {
+  const el = $(id);
+  if (el.options.length) return;
+  el.innerHTML = TOKO_LAPORAN.map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join("");
+}
+
+function renderRowsTable(wrapId, rows) {
+  const wrap = $(wrapId);
+  if (!rows.length) { wrap.innerHTML = `<p class="p-6 text-center text-xs text-slate-500">Data kosong. Cek parameter tambahan (misalnya tanggal).</p>`; return; }
+  const cols = [];
+  rows.forEach(r => Object.keys(r).forEach(k => { if (!cols.includes(k)) cols.push(k); }));
+  wrap.innerHTML = `<div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs">
+    <thead><tr class="bg-slate-50 text-[10.5px] font-bold uppercase text-slate-500 border-b border-slate-200">
+      <th class="py-2.5 px-3">No</th>${cols.map(c => `<th class="py-2.5 px-3 whitespace-nowrap">${esc(c)}</th>`).join("")}
+    </tr></thead>
+    <tbody class="divide-y divide-slate-100">${rows.map((r, n) => `<tr><td class="py-2 px-3">${n + 1}</td>${cols.map(c => `<td class="py-2 px-3 whitespace-nowrap">${esc(typeof r[c] === "object" ? JSON.stringify(r[c]) : (r[c] ?? ""))}</td>`).join("")}</tr>`).join("")}
+    </tbody></table></div>`;
+}
+
+async function runToko(key, paramId, statusId, wrapId) {
+  if (!storeCode) return toast("Masukkan kode toko dulu");
+  const extra = ($(paramId)?.value || "").trim().replace(/^[?&]+/, "");
+  setStatus(statusId, "Mengambil data laporan...");
+  try {
+    const j = await fetchJson(`/toko/laporan/${key}?storeId=${enc(storeCode)}${extra ? "&" + extra : ""}`);
+    const rows = rowsOf(j).map(r => (r && typeof r === "object") ? r : { nilai: r });
+    tkLast = rows; tkLastKey = key;
+    renderRowsTable(wrapId, rows);
+    setStatus(statusId, rows.length ? `${rows.length} baris.` : "Data kosong.");
+    logMon(`Laporan ${key}: ${rows.length} baris`);
+  } catch (e) {
+    setStatus(statusId, `Gagal: ${e.message}`);
+    $(wrapId).innerHTML = "";
+    logMon(`Gagal laporan ${key}: ${e.message}`);
+  }
+}
+
+function tkCsv() {
+  if (!tkLast.length) return toast("Muat laporan dulu");
+  const cols = [];
+  tkLast.forEach(r => Object.keys(r).forEach(k => { if (!cols.includes(k)) cols.push(k); }));
+  const csv = [cols, ...tkLast.map(r => cols.map(c => r[c] ?? ""))]
+    .map(row => row.map(v => `"${String(typeof v === "object" ? JSON.stringify(v) : v).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = `${tkLastKey}_${storeCode}.csv`;
+  a.click();
+}
+
+function openDailyPerform() {
+  const d1 = $("dp-dari").value, d2 = $("dp-sampai").value;
+  if (!storeCode) return toast("Masukkan kode toko dulu");
+  if (!d1 || !d2) return toast("Isi tanggal dari & sampai");
+  window.open(`/toko/daily/perform?storeId=${enc(storeCode)}&dari=${enc(d1)}&sampai=${enc(d2)}`, "_blank");
+}
+
+/* ================= PLANOGRAM (server) ================= */
+let plRackMap = new Map();
+let plRackStore = "";
+
+function plList(j) {
+  const map = new Map();
+  rowsOf(j).forEach(x => {
+    const label = typeof x === "string" ? x : String(plPick(x, ["rakName", "rack", "rak", "kode_rak", "kodeRak", "nama", "name"]));
+    const kode = String((typeof x === "string" ? "" : plPick(x, ["rack", "rak", "kode_rak", "kodeRak"])) || label.split(" - ")[0]).trim();
+    if (kode && !map.has(kode)) map.set(kode, label.trim());
+  });
+  return map;
+}
+
+async function plLoadRacks() {
+  if (!storeCode) return toast("Masukkan kode toko dulu");
+  if (plRackStore === storeCode && plRackMap.size) return;
+  try {
+    plRackMap = plList(await fetchJson(`/planogram/racks?storeId=${enc(storeCode)}&tipe=Reguler`));
+    plRackStore = storeCode;
+    $("pl-rack-select").innerHTML = `<option value="">- pilih rak -</option>` +
+      [...plRackMap].map(([k, l]) => `<option value="${esc(k)}">${esc(l)}</option>`).join("");
+  } catch (e) {
+    setStatus("pl-status", `Daftar rak gagal dimuat: ${e.message}. Ketik kode rak manual.`);
+  }
+}
+
+const PLAN_COLS = [
+  { h: "Lubang", keys: ["slvnya", "slv", "shelve"] },
+  { h: "No. Urut", keys: ["nonya", "no", "lubang"] },
+  { h: "Min. Disp", keys: ["mindis", "min_disp"] },
+  { h: "Plu", keys: ["plunya", "plu"] },
+  { h: "Barcode", prod: "barcode" },
+  { h: "Description", keys: ["descp", "description", "nama"] },
+  { h: "Stock Toko", prod: "onhand" },
+  { h: "Tag Prod.", prod: "tag" }
+];
+const PLAN_NUM = new Set(["Lubang", "No. Urut", "Min. Disp", "Stock Toko"]);
+
+// nilai satu sel: dari baris rak (keys) atau dari data produk Check Expired (prod)
+function plCell(r, col) {
+  if (col.prod) {
+    const p = plIdxMap.get(String(plPick(r, ["plunya", "plu"]))) || {};
+    return plPick(p, [col.prod]);
+  }
+  return plPick(r, col.keys);
+}
+
+let plIdxMap = new Map();
+
+async function plMuat() {
+  if (!storeCode) return toast("Masukkan kode toko dulu");
+  const rak = (($("pl-rack-input").value.trim()) || $("pl-rack-select").value.trim()).toUpperCase();
+  if (!rak) return toast("Pilih atau ketik kode rak");
+  setStatus("pl-status", `Mengambil data rak ${rak}...`);
+  try {
+    const rows = rowsOf(await fetchJson(`/planogram/rak?storeId=${enc(storeCode)}&rak=${enc(rak)}`));
+    plRows = rows;
+    plRakAktif = rows.length ? rak : "";
+    plIdxMap = new Map();
+    if (rows.length) {
+      setStatus("pl-status", `${rows.length} barang. Mengambil barcode dan OH...`);
+      try { plIdxMap = await fetchProducts(rows.map(r => String(plPick(r, ["plunya", "plu"])))); }
+      catch (e) { setStatus("pl-status", `${rows.length} barang. Barcode/OH gagal: ${e.message}`); }
+    }
+    setStatus("pl-status", rows.length ? `${rows.length} barang di rak ${rak}.` : `Rak ${rak} tidak punya data di server.`);
+    plRender();
+  } catch (e) {
+    plRows = []; plRakAktif = "";
+    setStatus("pl-status", `Gagal: ${e.message}`);
+    plRender();
+  }
+}
+
+function plRender() {
+  $("pl-title").textContent = plRakAktif ? `Planogram: ${plRakAktif}` : "Planogram";
+  $("pl-subtitle").textContent = `${storeName || "-"} (${storeCode || "-"}) · ${plRows.length} barang`;
+  $("pl-head").innerHTML = `<tr>${PLAN_COLS.map(c => `<th>${esc(c.h)}</th>`).join("")}</tr>`;
+  const n = PLAN_COLS.length;
+  if (!plRows.length) {
+    $("pl-body").innerHTML = `<tr><td colspan="${n}" class="py-6 text-center text-slate-500">${plRakAktif ? "Tidak ada data untuk rak ini" : "Pilih rak Reguler atau ketik kode rak (contoh: AA2)"}</td></tr>`;
+    return;
+  }
+  const rakLabel = (plRackMap.get(plRakAktif) || plRakAktif).replace(" - ", " — ");
+  let prevSlv = null;
+  const body = plRows.map((r, idx) => {
+    const slv = String(plPick(r, PLAN_COLS[0].keys));
+    const showSlv = slv !== prevSlv;
+    prevSlv = slv;
+    const cells = PLAN_COLS.map((col, i) => {
+      let v = plCell(r, col);
+      if (i === 0 && !showSlv) v = "";
+      return `<td class="${PLAN_NUM.has(col.h) ? "text-right" : ""} whitespace-nowrap">${esc(v)}</td>`;
+    });
+    const gap = showSlv && idx > 0 ? `<tr class="pl-gap"><td colspan="${n}"></td></tr>` : "";
+    const sep = showSlv && idx > 0 ? ' class="pl-sep"' : "";
+    return `${gap}<tr${sep}>${cells.join("")}</tr>`;
+  }).join("");
+  $("pl-body").innerHTML = `<tr class="pl-rak"><td colspan="${n}">Rak : ${esc(plRakAktif)} &nbsp; ${esc(rakLabel.split(" — ")[1] || "")}</td></tr>` + body;
+}
+
+/* ================= CEK HARGA ================= */
+function renderCekHarga() {
+  const q = ($("cek-harga-input").value || "").toLowerCase().trim();
+  const hits = inventory.filter(i => i.found && (!q || `${i.plu} ${i.barcode} ${i.descp}`.toLowerCase().includes(q))).slice(0, 40);
+  if (!hits.length) {
+    $("cek-harga-results").innerHTML = `<p class="col-span-full text-center text-xs text-slate-500 py-6">${inventory.length ? "Tidak ada hasil. Ketik PLU, barcode, atau nama barang." : "Data PLU belum dimuat. Buka menu OH atau klik Muat Ulang Data OH."}</p>`;
+    return;
+  }
+  $("cek-harga-results").innerHTML = hits.map(i => `
+    <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between gap-2">
+      <div>
+        <span class="text-[10px] font-mono font-bold text-slate-500">PLU ${esc(i.plu)} | ${esc(i.planogram || "-")}</span>
+        <h4 class="text-xs font-extrabold text-slate-800 mt-1">${esc(i.descp || "-")}</h4>
+        <p class="text-[10px] font-mono text-slate-400">${esc(i.barcode || "")}</p>
+      </div>
+      <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+        <span class="text-base font-black text-alfa-red">${i.price != null ? formatRp(i.price) : "Harga tidak tersedia"}</span>
+        <button onclick="printPriceTag('${esc(i.plu)}')" class="px-2.5 py-1 bg-white border border-slate-300 hover:border-alfa-blue text-slate-700 rounded-lg text-[11px] font-bold">Cetak Label</button>
+      </div>
+    </div>`).join("");
+}
+
+function printPriceTag(plu) {
+  const i = inventory.find(x => x.plu === plu);
+  if (!i) return;
+  $("printable-area").innerHTML = `
+    <div class="border-4 border-alfa-red rounded-xl overflow-hidden font-sans">
+      <div class="bg-alfa-red text-white px-3 py-1.5 flex justify-between items-center font-extrabold text-xs"><span>Alfamart</span><span>${esc(i.planogram)}</span></div>
+      <div class="bg-alfa-yellow px-3 py-2 text-center">
+        <div class="text-xs font-extrabold text-slate-900 uppercase">${esc(i.descp)}</div>
+        <div class="text-2xl font-black text-alfa-red mt-1">${i.price != null ? formatRp(i.price) : "-"}</div>
+      </div>
+      <div class="bg-white px-3 py-1 flex justify-between text-[9px] font-mono text-slate-500"><span>PLU: ${esc(i.plu)}</span><span>${esc(i.barcode)}</span></div>
+    </div>`;
+  openModal("modal-print");
+}
+
+/* ================= CHAT (lokal) ================= */
+function renderChat() {
+  $("chat-sub") && ($("chat-sub").textContent = `${storeName || "-"} (${storeCode || "-"})`);
+  $("chat-messages-box").innerHTML = chatMessages.length ? chatMessages.map(m => `
+    <div class="flex flex-col ${m.isMe ? "items-end" : "items-start"}">
+      <span class="text-[9.5px] font-bold text-slate-400 mb-0.5">${esc(m.sender)} • ${esc(m.time)}</span>
+      <div class="max-w-xs sm:max-w-md px-3.5 py-2 rounded-2xl text-xs shadow-2xs ${m.isMe ? "bg-alfa-blue text-white rounded-br-none" : "bg-white text-slate-800 border border-slate-200 rounded-bl-none"}">${esc(m.text)}</div>
+    </div>`).join("")
+    : `<p class="text-center text-xs text-slate-400 py-6">Belum ada pesan</p>`;
+  $("chat-messages-box").scrollTop = $("chat-messages-box").scrollHeight;
+}
+
+function sendChatMessage(e) {
+  e.preventDefault();
+  const input = $("chat-input");
+  const text = input.value.trim();
+  if (!text) return;
+  const now = new Date();
+  chatMessages.push({ sender: `${userSession.userName || "-"} (${userSession.role})`, time: `${pad(now.getHours())}:${pad(now.getMinutes())}`, text, isMe: true });
+  lsSet("sis_chat_v3", chatMessages);
+  input.value = "";
+  renderChat();
+}
+let chatMessages = lsGet("sis_chat_v3", []);
+let list979 = lsGet("sis_979_v3", []);
+let listRetur = lsGet("sis_retur_v3", []);
+let listLPB = lsGet("sis_lpb_v3", []);
+
+/* ================= INIT ================= */
+window.addEventListener("DOMContentLoaded", () => {
+  updateHeaderClock();
+  setInterval(updateHeaderClock, 1000);
+  $("dp-dari").value = todayIso();
+  $("dp-sampai").value = todayIso();
+  fillTokoSelect("tk-key");
+  syncUserUI();
+  storeCode = "";           // setiap awal buka harus login kode toko
+  openModal("modal-login");
+  navigate("home");
+});
+
+    </script>
+</body>
+</html>
